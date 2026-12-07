@@ -18,6 +18,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   Form,
@@ -125,7 +126,8 @@ export function TemplateSelector({
                     />
                     <CommandEmpty>{t("errors.no-template")}</CommandEmpty>
                     <ScrollArea className="h-fit max-h-[30vh] overflow-auto">
-                      <CommandGroup>
+                      <CommandList className="max-h-none overflow-visible">
+                        <CommandGroup>
                         {preferenceTemplates.map((template) => (
                           <CommandItem
                             value={template.title}
@@ -151,7 +153,8 @@ export function TemplateSelector({
                             </span>
                           </CommandItem>
                         ))}
-                      </CommandGroup>
+                        </CommandGroup>
+                      </CommandList>
                     </ScrollArea>
                   </Command>
                 </PopoverContent>

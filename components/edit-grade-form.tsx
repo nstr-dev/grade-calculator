@@ -14,6 +14,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   Form,
@@ -203,7 +204,8 @@ export function EditGradeForm({
                   <Command>
                     <CommandInput placeholder={t("subjects.search")} />
                     <ScrollArea className="h-fit max-h-[50vh] overflow-auto">
-                      <CommandGroup>
+                      <CommandList className="max-h-none overflow-visible">
+                        <CommandGroup>
                         {subjects.length === 0 ? (
                           <CommandItem disabled>
                             {t("subjects.notfound")}
@@ -230,7 +232,8 @@ export function EditGradeForm({
                             </CommandItem>
                           ))
                         )}
-                      </CommandGroup>
+                        </CommandGroup>
+                      </CommandList>
                     </ScrollArea>
                   </Command>
                 </PopoverContent>

@@ -11,6 +11,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   Form,
@@ -257,7 +258,8 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
                   <Command>
                     <CommandInput placeholder={t("subjects.search")} />
                     <ScrollArea className="h-fit max-h-[50vh] overflow-auto">
-                      <CommandGroup>
+                      <CommandList className="max-h-none overflow-visible">
+                        <CommandGroup>
                         {categoryState.categories.length === 0 ? (
                           <CommandItem disabled>
                             {t("errors.no-categories")}
@@ -285,7 +287,8 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
                             </CommandItem>
                           ))
                         )}
-                      </CommandGroup>
+                        </CommandGroup>
+                      </CommandList>
                     </ScrollArea>
                   </Command>
                 </PopoverContent>
