@@ -11,6 +11,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   Form,
@@ -55,8 +56,9 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
   const FormSchema = z.object({
     category: z
       .string({
-        required_error: t("errors.required"),
-      })
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
+    })
       .trim()
       .min(1, { message: t("errors.required") })
       .max(255),
@@ -160,12 +162,14 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
 
   const FormSchema = z.object({
     category: z.number({
-      required_error: t("errors.required"),
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
     }),
     categoryName: z
       .string({
-        required_error: t("errors.required"),
-      })
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
+    })
       .trim()
       .min(1, { message: t("errors.required") })
       .max(255),
@@ -254,7 +258,8 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
                   <Command>
                     <CommandInput placeholder={t("subjects.search")} />
                     <ScrollArea className="h-fit max-h-[50vh] overflow-auto">
-                      <CommandGroup>
+                      <CommandList className="max-h-none overflow-visible">
+                        <CommandGroup>
                         {categoryState.categories.length === 0 ? (
                           <CommandItem disabled>
                             {t("errors.no-categories")}
@@ -282,7 +287,8 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
                             </CommandItem>
                           ))
                         )}
-                      </CommandGroup>
+                        </CommandGroup>
+                      </CommandList>
                     </ScrollArea>
                   </Command>
                 </PopoverContent>

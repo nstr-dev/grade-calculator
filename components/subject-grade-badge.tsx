@@ -30,7 +30,7 @@ export const SubjectGradeBadge = ({
           {`${truncatedGrade} ${
             hideText
               ? ""
-              : t("grades.grades", { count: average.average?.gradeAmount })
+              : t("grades.grades", { count: averageGrade })
           }`}
         </Badge>
       </PopoverTrigger>

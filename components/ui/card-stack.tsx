@@ -53,7 +53,7 @@ export const CardStack = ({
   const CARD_OFFSET = offset || 10;
   const SCALE_FACTOR = scaleFactor || 0.06;
   const [cards, setCards] = useState<Card[]>(items);
-  const interval = useRef<any>();
+  const interval = useRef<any>(undefined);
   const [isFlipping, setIsFlipping] = useState(true);
   const [hovering, setHovering] = useState(false);
 

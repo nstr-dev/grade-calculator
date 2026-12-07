@@ -39,14 +39,15 @@ import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 export default function SubjectPage({
   params,
 }: Readonly<{
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }>) {
-  return <SubjectDetails subjectId={params.id} />;
+  const { id } = use(params);
+  return <SubjectDetails subjectId={id} />;
 }
 
 function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {

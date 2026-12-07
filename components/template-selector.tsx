@@ -18,6 +18,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   Form,
@@ -51,7 +52,8 @@ export function TemplateSelector({
 
   const FormSchema = z.object({
     preferenceTemplate: z.string({
-      required_error: t("errors.select-template"),
+      error: (issue) =>
+        issue.input === undefined ? t("errors.select-template") : undefined,
     }),
   });
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -124,7 +126,8 @@ export function TemplateSelector({
                     />
                     <CommandEmpty>{t("errors.no-template")}</CommandEmpty>
                     <ScrollArea className="h-fit max-h-[30vh] overflow-auto">
-                      <CommandGroup>
+                      <CommandList className="max-h-none overflow-visible">
+                        <CommandGroup>
                         {preferenceTemplates.map((template) => (
                           <CommandItem
                             value={template.title}
@@ -150,7 +153,8 @@ export function TemplateSelector({
                             </span>
                           </CommandItem>
                         ))}
-                      </CommandGroup>
+                        </CommandGroup>
+                      </CommandList>
                     </ScrollArea>
                   </Command>
                 </PopoverContent>

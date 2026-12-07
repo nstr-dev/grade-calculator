@@ -7,16 +7,16 @@ import { Maintenance, MaintenanceType } from "@/components/pages/maintenance";
 import { Onboarding } from "@/components/pages/onboarding";
 import { ToasterWrapper } from "@/components/toaster-wrapper";
 import { cn } from "@/lib/utils";
+import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
-import { Author } from "next/dist/lib/metadata/types/metadata-types";
+import { getLocale } from "next-intl/server";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import "../../styles/globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
-const authors: Author[] = [
+const authors: NonNullable<Metadata["authors"]> = [
   {
     name: "Noah Streller",
     url: "https://github.com/noahstreller",
@@ -119,7 +119,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  const messages = await getMessages();
   return (
     <html lang={locale}>
       {process.env.UMAMI_SCRIPT_URL && process.env.UMAMI_DATA_WEBSITE_ID && (
@@ -145,25 +144,30 @@ export default async function RootLayout({
           ></Script>
         )}
       <body className={cn(inter.className)}>
-        {maintenance.maintenance ? (
-          <Maintenance maintenance={maintenance} />
-        ) : (
-          <Providers>
-            <NextIntlClientProvider messages={messages}>
-              <HeaderComponent />
-              <div className="mt-[5rem] bg-background text-foreground flex flex-col items-center ">
-                <main className="min-h-screen w-full flex flex-col items-center">
-                  {children}
-                </main>
-                <Footer />
-              </div>
-              <LoadingScreen />
-              <Onboarding />
-              <CookieConsent />
-              <ToasterWrapper />
-            </NextIntlClientProvider>
-          </Providers>
-        )}
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          disable={process.env.NODE_ENV === "development"}
+        >
+          {maintenance.maintenance ? (
+            <Maintenance maintenance={maintenance} />
+          ) : (
+            <Providers>
+              <NextIntlClientProvider>
+                <HeaderComponent />
+                <div className="mt-[5rem] bg-background text-foreground flex flex-col items-center ">
+                  <main className="min-h-screen w-full flex flex-col items-center">
+                    {children}
+                  </main>
+                  <Footer />
+                </div>
+                <LoadingScreen />
+                <Onboarding />
+                <CookieConsent />
+                <ToasterWrapper />
+              </NextIntlClientProvider>
+            </Providers>
+          )}
+        </SerwistProvider>
       </body>
     </html>
   );

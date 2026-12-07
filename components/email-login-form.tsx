@@ -28,8 +28,9 @@ export function EmailLoginForm() {
   const FormSchema = z.object({
     email: z
       .string({
-        required_error: t("errors.invalid-email-prompt"),
-      })
+      error: (issue) =>
+        issue.input === undefined ? t("errors.invalid-email-prompt") : undefined,
+    })
       .email({ message: t("errors.invalid-email-prompt") })
       .trim()
       .min(1, { message: t("errors.invalid-email-prompt") })
