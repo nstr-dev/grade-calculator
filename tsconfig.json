@@ -28,7 +28,6 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "lib/entities/s",
     "global.d.ts",
     "types/**/*.d.ts"
   ],
