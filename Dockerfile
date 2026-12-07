@@ -4,7 +4,7 @@ WORKDIR /app
 COPY / /app
 
 RUN apk add --no-cache bash libc6-compat \
-    && npm install -g @infisical/cli@0.45.19 \
+    && npm install -g @infisical/cli@0.36.23 \
     && chmod +x ./run.sh \
     && npm ci && npm run build;
 
