@@ -3,10 +3,10 @@ FROM node:18-alpine
 WORKDIR /app
 COPY / /app
 
-RUN apk add --no-cache bash curl libc6-compat && curl -1sLf --proto "=https" \
-'https://dl.cloudsmith.io/public/infisical/infisical-cli/setup.alpine.sh' | bash \
-&& apk add --no-cache infisical=0.36.18 && chmod +x ./run.sh \
-&& npm ci && npm run build;
+RUN apk add --no-cache bash libc6-compat \
+    && npm install -g @infisical/cli@0.45.19 \
+    && chmod +x ./run.sh \
+    && npm ci && npm run build;
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
