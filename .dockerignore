@@ -32,9 +32,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# servist
-public/sw.js
-
 # flags
 public/flags
 

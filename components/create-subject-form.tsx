@@ -46,8 +46,9 @@ export function CreateSubjectForm({
   const FormSchema = z.object({
     subject: z
       .string({
-        required_error: t("errors.required"),
-      })
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
+    })
       .trim()
       .min(1, { message: t("errors.required") })
       .max(255),
@@ -59,11 +60,15 @@ export function CreateSubjectForm({
     showInOverview: true,
   };
 
-  const form = useForm<z.infer<typeof FormSchema>>({
+  const form = useForm<
+    z.input<typeof FormSchema>,
+    unknown,
+    z.output<typeof FormSchema>
+  >({
     resolver: zodResolver(FormSchema),
   });
 
-  async function onSubmit(data: z.infer<typeof FormSchema>) {
+  async function onSubmit(data: z.output<typeof FormSchema>) {
     setSubmitting(true);
     const subject = data.subject;
     const weight = data.showInOverview ? 1 : 0;

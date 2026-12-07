@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { accounts, sessions, users, verificationTokens } from "@/db/schema";
 import {
   getRefreshTokenFromDb,
   saveRefreshTokenIntoDb,
@@ -20,7 +20,12 @@ import GoogleProvider from "next-auth/providers/google";
 import { Provider } from "next-auth/providers/index";
 
 export const config = {
-  adapter: DrizzleAdapter(db) as Adapter,
+  adapter: DrizzleAdapter(db, {
+    usersTable: users,
+    accountsTable: accounts,
+    sessionsTable: sessions,
+    verificationTokensTable: verificationTokens,
+  }) as Adapter,
   pages: {
     signIn: "/login",
     signOut: "/",

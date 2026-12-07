@@ -1,10 +1,10 @@
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 COPY / /app
 
 RUN apk add --no-cache bash libc6-compat \
-    && npm install -g @infisical/cli@0.36.23 \
+    && npm install -g @infisical/cli@0.45.19 \
     && chmod +x ./run.sh \
     && npm ci && npm run build;
 

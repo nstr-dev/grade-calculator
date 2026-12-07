@@ -88,18 +88,20 @@ export function CreateGradeForm({
 
   const FormSchema = z.object({
     subject: z.number({
-      required_error: t("errors.required"),
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
     }),
     grade: z
       .number({
-        invalid_type_error: t("errors.invalid-type.number"),
-        required_error: t("errors.required"),
+        error: (issue) =>
+          issue.input === undefined ? t("errors.required") : t("errors.invalid-type.number"),
       })
       .gte(preferences?.minimumGrade ?? defaultPreferences.minimumGrade!)
       .lte(preferences?.maximumGrade ?? defaultPreferences.maximumGrade!),
     weight: z
       .number({
-        invalid_type_error: t("errors.invalid-type.number"),
+        error: (issue) =>
+          issue.input === undefined ? undefined : t("errors.invalid-type.number"),
       })
       .gte(0)
       .optional(),

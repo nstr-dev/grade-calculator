@@ -51,7 +51,8 @@ export function TemplateSelector({
 
   const FormSchema = z.object({
     preferenceTemplate: z.string({
-      required_error: t("errors.select-template"),
+      error: (issue) =>
+        issue.input === undefined ? t("errors.select-template") : undefined,
     }),
   });
   const form = useForm<z.infer<typeof FormSchema>>({

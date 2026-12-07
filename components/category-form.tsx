@@ -55,8 +55,9 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
   const FormSchema = z.object({
     category: z
       .string({
-        required_error: t("errors.required"),
-      })
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
+    })
       .trim()
       .min(1, { message: t("errors.required") })
       .max(255),
@@ -160,12 +161,14 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
 
   const FormSchema = z.object({
     category: z.number({
-      required_error: t("errors.required"),
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
     }),
     categoryName: z
       .string({
-        required_error: t("errors.required"),
-      })
+      error: (issue) =>
+        issue.input === undefined ? t("errors.required") : undefined,
+    })
       .trim()
       .min(1, { message: t("errors.required") })
       .max(255),
