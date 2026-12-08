@@ -18,9 +18,6 @@ export function doesGradePass(
 }
 
 export function getSubjectAverages(averages: AverageWithSubject[]): number {
-  if (averages.length === 0) {
-    return 0;
-  }
   let sum = 0;
   let count = 0;
   for (let average of averages) {
@@ -34,13 +31,10 @@ export function getSubjectAverages(averages: AverageWithSubject[]): number {
       count++;
     }
   }
-  return sum / count;
+  return count === 0 ? 0 : sum / count;
 }
 
 export function getTotalGradeAverages(grades: GradeWithSubject[]): number {
-  if (grades.length === 0) {
-    return 0;
-  }
   let sum = 0;
   let count = 0;
   for (let grade of grades) {
@@ -49,7 +43,7 @@ export function getTotalGradeAverages(grades: GradeWithSubject[]): number {
       count++;
     }
   }
-  return sum / count;
+  return count === 0 ? 0 : sum / count;
 }
 
 export function exportToJSONFile(
