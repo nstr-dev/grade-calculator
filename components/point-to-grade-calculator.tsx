@@ -21,7 +21,7 @@ export function PointToGradeCalculator({
   field: GradeFormField;
   showPointCalc: boolean;
   setShowPointCalc: Function;
-  defaultMaxPoints?: number | null | undefined;
+  defaultMaxPoints?: number | null;
 }) {
   const [points, setPoints] = useState<number | undefined>();
   const [maxPoints, setMaxPoints] = useState<number | undefined>(

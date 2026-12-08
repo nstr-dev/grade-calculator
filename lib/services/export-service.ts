@@ -37,14 +37,14 @@ import zlib from "zlib";
 export type ExportablePart = {
   name: string;
   weight: number;
-  usePoints?: boolean | undefined;
-  maxPoints?: number | null | undefined;
+  usePoints?: boolean;
+  maxPoints?: number | null;
 };
 
 export type ExportableData = {
   preferences: NewPreferences | undefined;
-  grades: (NewGradeWithNewSubject & { partName?: string | undefined })[];
-  subjects: (NewSubject & { parts?: ExportablePart[] | undefined })[];
+  grades: (NewGradeWithNewSubject & { partName?: string })[];
+  subjects: (NewSubject & { parts?: ExportablePart[] })[];
   category: string;
 };
 

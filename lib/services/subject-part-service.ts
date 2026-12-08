@@ -13,11 +13,11 @@ import { getSubjectByIdFromDb } from "@/lib/repositories/subject-repo";
 import { getUserId } from "@/lib/services/service-util";
 
 export type SubjectPartInput = {
-  id?: number | undefined;
+  id?: number;
   name: string;
   weight: number;
-  usePoints?: boolean | undefined;
-  maxPoints?: number | null | undefined;
+  usePoints?: boolean;
+  maxPoints?: number | null;
 };
 
 export async function getPartsBySubject(
@@ -78,10 +78,11 @@ export async function setSubjectParts(
     if (
       cleaned.some(
         (part) =>
-          !(part.weight > 0) ||
+          !Number.isFinite(part.weight) ||
+          part.weight <= 0 ||
           (part.maxPoints !== null &&
             part.maxPoints !== undefined &&
-            !(part.maxPoints > 0))
+            (!Number.isFinite(part.maxPoints) || part.maxPoints <= 0))
       )
     ) {
       const error: any = new Error("Part weights must be positive");
@@ -109,31 +110,20 @@ export async function setSubjectParts(
       userId
     );
 
-    for (const [index, part] of cleaned.entries()) {
-      if (part.id && existingIds.has(part.id)) {
-        await updatePartInDb(
-          {
-            id: part.id,
-            name: part.name,
-            weight: part.weight,
-            sort_order: index,
-            use_points: part.usePoints ?? false,
-            max_points: part.usePoints ? part.maxPoints ?? null : null,
-          },
-          userId
-        );
-      } else {
-        await addPartToDb({
+    await Promise.all(
+      cleaned.map((part, index) => {
+        const values = {
           name: part.name,
           weight: part.weight,
           sort_order: index,
           use_points: part.usePoints ?? false,
           max_points: part.usePoints ? part.maxPoints ?? null : null,
-          subject_fk: subjectId,
-          userId,
-        });
-      }
-    }
+        };
+        return part.id && existingIds.has(part.id)
+          ? updatePartInDb({ id: part.id, ...values }, userId)
+          : addPartToDb({ ...values, subject_fk: subjectId, userId });
+      })
+    );
 
     return await getPartsBySubjectFromDb(subjectId, userId);
   } catch (e: any) {

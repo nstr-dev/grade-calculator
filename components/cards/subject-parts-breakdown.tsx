@@ -27,7 +27,9 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-export function SubjectPartsBreakdown({ average }: { average: Average }) {
+export function SubjectPartsBreakdown({
+  average,
+}: Readonly<{ average: Average }>) {
   const t = useTranslations();
   const parts = average.partAverages;
   if (!parts || parts.length === 0) return null;
@@ -84,10 +86,10 @@ const MAX_TABS = 4;
 export function SubjectPartTabs({
   average,
   selectedPartId,
-}: {
+}: Readonly<{
   average: Average;
   selectedPartId?: number;
-}) {
+}>) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const parts = average.partAverages;

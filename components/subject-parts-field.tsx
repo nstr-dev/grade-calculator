@@ -26,12 +26,12 @@ import { useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 export type SubjectPartFormValue = {
-  id?: number | undefined;
+  id?: number;
   name: string;
   weight: number;
-  auto?: boolean | undefined;
-  usePoints?: boolean | undefined;
-  maxPoints?: number | undefined;
+  auto?: boolean;
+  usePoints?: boolean;
+  maxPoints?: number;
 };
 
 const TARGET_TOTAL = 100;
@@ -112,23 +112,34 @@ function WeightTotal({
   total,
   canBalance,
   onBalance,
-}: {
+}: Readonly<{
   total: number;
   canBalance: boolean;
   onBalance: () => void;
-}) {
+}>) {
   const t = useTranslations();
   const rounded = round(total, 2);
-  const state =
-    rounded === TARGET_TOTAL ? "ok" : rounded < TARGET_TOTAL ? "under" : "over";
+  let state: "ok" | "under" | "over";
+  let label: string;
+  if (rounded === TARGET_TOTAL) {
+    state = "ok";
+    label = t("subjects.parts.total-ok");
+  } else if (rounded < TARGET_TOTAL) {
+    state = "under";
+    label = t("subjects.parts.remaining", {
+      remaining: round(TARGET_TOTAL - rounded, 2),
+    });
+  } else {
+    state = "over";
+    label = t("subjects.parts.over", {
+      over: round(rounded - TARGET_TOTAL, 2),
+    });
+  }
   return (
     <div className="space-y-2">
       <div
         className="h-2 w-full rounded-full bg-muted overflow-hidden"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={TARGET_TOTAL}
-        aria-valuenow={rounded}
+        aria-hidden="true"
       >
         <div
           className={cn(
@@ -148,15 +159,7 @@ function WeightTotal({
             state === "over" && "text-red-600 dark:text-red-400"
           )}
         >
-          {state === "ok"
-            ? t("subjects.parts.total-ok")
-            : state === "under"
-            ? t("subjects.parts.remaining", {
-                remaining: round(TARGET_TOTAL - rounded, 2),
-              })
-            : t("subjects.parts.over", {
-                over: round(rounded - TARGET_TOTAL, 2),
-              })}
+          {label}
         </span>
         {canBalance && (
           <Button
@@ -178,10 +181,10 @@ function WeightTotal({
 export function SubjectPartsField({
   control,
   setValue,
-}: {
+}: Readonly<{
   control: any;
   setValue: (name: any, value: any, options?: any) => void;
-}) {
+}>) {
   const t = useTranslations();
   const { fields, append, remove } = useFieldArray({ control, name: "parts" });
   const watchedParts: SubjectPartFormValue[] | undefined = useWatch({
@@ -286,7 +289,7 @@ export function SubjectPartsField({
                                 setValue(`parts.${index}.auto`, false);
                                 field.onChange(
                                   e.target.value === ""
-                                    ? NaN
+                                    ? Number.NaN
                                     : Number(e.target.value)
                                 );
                               }}

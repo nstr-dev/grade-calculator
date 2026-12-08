@@ -23,17 +23,17 @@ export function PartSelectField({
   subjectId,
   onPartsLoaded,
   onPartSelected,
-}: {
+}: Readonly<{
   control: any;
   setValue: (
     name: "part",
     value: number,
     options?: { shouldValidate?: boolean }
   ) => void;
-  subjectId?: number | undefined;
+  subjectId?: number;
   onPartsLoaded: (parts: SubjectPart[]) => void;
   onPartSelected?: (part: SubjectPart) => void;
-}) {
+}>) {
   const t = useTranslations();
   const [parts, setParts] = useState<SubjectPart[]>([]);
   const watchedSubjectId: number | undefined = useWatch({
@@ -62,7 +62,7 @@ export function PartSelectField({
       onPartsLoaded(loaded);
       if (loaded.length === 1 && !currentPart) selectPart(loaded[0]);
     };
-    load();
+    void load();
     return () => {
       cancelled = true;
     };

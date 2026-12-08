@@ -108,7 +108,7 @@ export function EditSubjectForm({
       if (!parts) return;
       form.setValue("parts", partsToFormValues(parts));
     };
-    loadParts();
+    void loadParts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
