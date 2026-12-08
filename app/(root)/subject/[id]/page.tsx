@@ -4,7 +4,10 @@ import { CardSkeleton } from "@/components/cards/card-skeleton";
 import { GradeOverviewForSubject } from "@/components/cards/grade-overview";
 import { GradesForSubject } from "@/components/cards/gradesForSubject/gradesForSubject";
 import { RequiredGradesForSubject } from "@/components/cards/required-grades";
-import { SubjectPartsBreakdown } from "@/components/cards/subject-parts-breakdown";
+import {
+  SubjectPartTabs,
+  SubjectPartsBreakdown,
+} from "@/components/cards/subject-parts-breakdown";
 import { usePreferences } from "@/components/preferences-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -39,7 +42,7 @@ import { Bird, HomeIcon, LogInIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { use, useEffect, useState } from "react";
 
 export default function SubjectPage({
@@ -63,6 +66,13 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
   >("loading");
   const userPreferences = usePreferences();
   const t = useTranslations();
+  const partParam = Number(useSearchParams().get("part"));
+  const selectedPart = average?.partAverages?.find(
+    (part) => part.partId === partParam
+  );
+  const visibleGrades = selectedPart
+    ? grades.filter((grade) => grade.grades.part_fk === selectedPart.partId)
+    : grades;
 
   const fetchData = async () => {
     try {
@@ -284,11 +294,31 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
               <BreadcrumbSeparator />
               <BreadcrumbItem>{t("subjects.subject")}</BreadcrumbItem>
               <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                {subject ? truncateText(subject.name!, 20).text : subjectId}
-              </BreadcrumbItem>
+              {selectedPart ? (
+                <>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link href={`/subject/${subjectId}`} scroll={false}>
+                        {truncateText(subject.name!, 20).text}
+                      </Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    {truncateText(selectedPart.name, 20).text}
+                  </BreadcrumbItem>
+                </>
+              ) : (
+                <BreadcrumbItem>
+                  {truncateText(subject.name!, 20).text}
+                </BreadcrumbItem>
+              )}
             </BreadcrumbList>
           </Breadcrumb>
+          <SubjectPartTabs
+            average={average}
+            selectedPartId={selectedPart?.partId}
+          />
           <CardBoard row={isDesktop}>
             {subject ? (
               <>
@@ -360,7 +390,7 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                   </Card>
                   <SubjectPartsBreakdown average={average} />
                   <GradesForSubject
-                    data={grades}
+                    data={visibleGrades}
                     setData={setGrades}
                     refresh={fetchData}
                     subject={subject}
@@ -375,8 +405,12 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                 {average && (
                   <>
                     <GradeOverviewForSubject
-                      data={grades}
-                      averageData={average}
+                      data={visibleGrades}
+                      averageData={
+                        selectedPart
+                          ? { ...average, gradeAverage: selectedPart.average }
+                          : average
+                      }
                     />
                     <RequiredGradesForSubject
                       subject={subject}

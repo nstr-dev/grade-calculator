@@ -312,7 +312,10 @@
       "reset-weight": "Auf automatische Gewichtung zurücksetzen",
       "use-points": "Als Punkte erfassen",
       "max-points": "Max. Punkte",
-      "max-points-placeholder": "Optional"
+      "max-points-placeholder": "Optional",
+      "search": "Teile suchen...",
+      "none-found": "Kein Teil gefunden.",
+      "all": "Alle Teile"
     }
   },
   "actions": {

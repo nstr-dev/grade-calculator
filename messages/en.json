@@ -114,7 +114,10 @@
       "reset-weight": "Reset to automatic weight",
       "use-points": "Enter as points",
       "max-points": "Max. points",
-      "max-points-placeholder": "Optional"
+      "max-points-placeholder": "Optional",
+      "search": "Search parts...",
+      "none-found": "No part found.",
+      "all": "All parts"
     }
   },
   "preferences": {

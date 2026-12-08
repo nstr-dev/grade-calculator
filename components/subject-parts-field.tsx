@@ -18,7 +18,6 @@ import {
   Plus,
   RotateCcw,
   Scale,
-  Sparkles,
   Trash,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -239,12 +238,12 @@ export function SubjectPartsField({
                 key={item.id}
                 className="rounded-md border bg-muted/30 p-3 space-y-3"
               >
-                <div className="flex flex-row flex-wrap gap-1 items-start">
+                <div className="flex flex-row gap-1 items-start">
                   <FormField
                     control={control}
                     name={`parts.${index}.name`}
                     render={({ field }) => (
-                      <FormItem className="flex-1 basis-40 min-w-0 mr-1">
+                      <FormItem className="flex-1 min-w-0 mr-1">
                         <FormControl>
                           <Input
                             placeholder={t("subjects.parts.name-placeholder")}
@@ -268,6 +267,11 @@ export function SubjectPartsField({
                               step="any"
                               inputMode="decimal"
                               aria-label={t("subjects.parts.weight-placeholder")}
+                              title={
+                                isAuto
+                                  ? t("subjects.parts.auto-hint")
+                                  : undefined
+                              }
                               className={cn(
                                 "pr-7",
                                 isAuto && "text-muted-foreground"
@@ -301,16 +305,7 @@ export function SubjectPartsField({
                       </FormItem>
                     )}
                   />
-                  {isAuto ? (
-                    <span
-                      className="inline-flex size-10 shrink-0 items-center justify-center text-muted-foreground"
-                      title={t("subjects.parts.auto-hint")}
-                      aria-label={t("subjects.parts.auto-hint")}
-                      role="img"
-                    >
-                      <Sparkles className="size-4" />
-                    </span>
-                  ) : (
+                  {!isAuto && (
                     <Button
                       type="button"
                       variant="ghost"
