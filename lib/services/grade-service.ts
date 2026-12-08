@@ -1,5 +1,11 @@
 "use server";
-import { Grade, GradeWithSubject, NewGrade, Subject } from "@/db/schema";
+import {
+  Grade,
+  GradeWithSubject,
+  NewGrade,
+  Subject,
+  SubjectPart,
+} from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { Problem, catchProblem, getProblem } from "@/lib/problem";
 import {
@@ -12,7 +18,11 @@ import {
   getGradesBySubjectWithSubjectFromDb,
   updateGradeInDb,
 } from "@/lib/repositories/grade-repo";
-import { doesGradePass } from "@/lib/services/notAsyncLogic";
+import { getPartByIdFromDb, getPartsBySubjectFromDb } from "@/lib/repositories/subject-part-repo";
+import {
+  computeSubjectAverage,
+  doesGradePass,
+} from "@/lib/services/notAsyncLogic";
 import { getPreferencesElseGetDefault } from "@/lib/services/preferences-service";
 import { getUserId, setUserId } from "@/lib/services/service-util";
 import {
@@ -107,74 +117,51 @@ export async function getGradesBySubjectWithSubject(
   }
 }
 
+async function getSubjectPartsForAverage(
+  subjectId: number | undefined,
+  userId: string
+): Promise<SubjectPart[]> {
+  if (!subjectId) return [];
+  return await getPartsBySubjectFromDb(subjectId, userId);
+}
+
 export async function getGradeAverageWithSubjectBySubject(
   subject: string | number | Subject,
   categoryId?: number | undefined
 ): Promise<AverageWithSubject | Problem> {
   try {
     const userId = await getUserId();
+    logger.debug(
+      "Getting grade average with subject for subject=" +
+        (typeof subject === "object" ? subject.id : subject) +
+        " for user=" +
+        userId
+    );
     const grades = await getGradesBySubjectWithSubjectFromDb(
       subject,
       userId,
       categoryId
     );
-    const average = async (): Promise<AverageWithSubject> => {
-      let sum = 0;
-      let weightedSum = 0;
-      let totalGradesWithWeight = 0;
-      if (grades.length === 0) {
-        return {
-          subject: catchProblem(
-            await getSubjectByIdByNameBySubject(subject, categoryId)
-          ),
-        };
-      }
-      grades.map((grade: GradeWithSubject) => {
-        sum += grade.grades.value!;
-        weightedSum += grade.grades.value! * grade.grades.weight!;
-        totalGradesWithWeight += grade.grades.weight!;
-      });
-
-      if (totalGradesWithWeight === 0) {
-        return {
-          subject: catchProblem(
-            await getSubjectByIdByNameBySubject(subject, categoryId)
-          ),
-        };
-      }
-      return {
-        average: {
-          subjectId: grades[0].grades.subject_fk!,
-          gradeAverage: weightedSum / totalGradesWithWeight,
-          gradeSum: sum,
-          gradeWeightedSum: weightedSum,
-          gradeWeightedAmount: totalGradesWithWeight,
-          gradeAmount: grades.length,
-          passing: doesGradePass(
-            weightedSum / totalGradesWithWeight,
-            catchProblem(await getPreferencesElseGetDefault()).preferences
-          ),
-        },
-        subject: grades[0].subjects,
-      };
+    const resolvedSubject: Subject =
+      grades[0]?.subjects ??
+      catchProblem(await getSubjectByIdByNameBySubject(subject, categoryId));
+    const parts = await getSubjectPartsForAverage(resolvedSubject?.id, userId);
+    const result = computeSubjectAverage(
+      grades.map((grade) => grade.grades),
+      parts
+    );
+    if (!result) return { subject: resolvedSubject };
+    return {
+      average: {
+        ...result,
+        subjectId: resolvedSubject.id,
+        passing: doesGradePass(
+          result.gradeAverage!,
+          catchProblem(await getPreferencesElseGetDefault()).preferences
+        ),
+      },
+      subject: resolvedSubject,
     };
-
-    if (typeof subject === "object") {
-      logger.debug(
-        "Getting grade average with subject for subject=" +
-          subject.id +
-          " for user=" +
-          userId
-      );
-    } else {
-      logger.debug(
-        "Getting grade average with subject for subject=" +
-          subject +
-          " for user=" +
-          userId
-      );
-    }
-    return await average();
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -190,45 +177,41 @@ export async function getGradeAverageBySubject(
 ): Promise<Average | Problem> {
   try {
     const userId = await getUserId();
+    logger.debug(
+      "Getting grade average for subject=" +
+        (typeof subject === "object" ? subject.id : subject) +
+        " for user=" +
+        userId
+    );
     const grades = await getGradesBySubjectFromDb(subject, userId, categoryId);
-    const average = async (): Promise<Average> => {
-      let sum = 0;
-      let weightedSum = 0;
-      let totalGradesWithWeight = 0;
-      grades.map((grade: Grade) => {
-        sum += grade.value!;
-        weightedSum += grade.value! * grade.weight!;
-        totalGradesWithWeight += grade.weight!;
-      });
+    const subjectId =
+      typeof subject === "object"
+        ? subject.id
+        : grades[0]?.subject_fk ??
+          catchProblem(await getSubjectByIdByNameBySubject(subject, categoryId))
+            ?.id;
+    const parts = await getSubjectPartsForAverage(subjectId, userId);
+    const result = computeSubjectAverage(grades, parts);
+    if (!result) {
       return {
-        subjectId: grades[0].subject_fk!,
-        gradeAverage:
-          weightedSum / totalGradesWithWeight > 0
-            ? weightedSum / totalGradesWithWeight
-            : 0,
-        gradeAmount: grades.length,
-        gradeWeightedAmount: totalGradesWithWeight,
-        gradeWeightedSum: weightedSum,
-        gradeSum: sum,
-        passing: doesGradePass(
-          weightedSum / totalGradesWithWeight,
-          catchProblem(await getPreferencesElseGetDefault()).preferences
-        ),
+        subjectId,
+        gradeAverage: undefined,
+        gradeAmount: 0,
+        gradeWeightedAmount: 0,
+        gradeSum: 0,
+        gradeWeightedSum: 0,
+        passing: undefined,
+        partAverages: undefined,
       };
-    };
-    if (typeof subject === "object") {
-      logger.debug(
-        "Getting grade average for subject=" +
-          subject.id +
-          " for user=" +
-          userId
-      );
-    } else {
-      logger.debug(
-        "Getting grade average for subject=" + subject + " for user=" + userId
-      );
     }
-    return await average();
+    return {
+      ...result,
+      subjectId,
+      passing: doesGradePass(
+        result.gradeAverage!,
+        catchProblem(await getPreferencesElseGetDefault()).preferences
+      ),
+    };
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -298,10 +281,29 @@ export async function getAllGradeAveragesWithSubject(
   }
 }
 
+async function assertPartMatchesSubject(
+  partId: number | null | undefined,
+  subjectId: number | null | undefined,
+  userId: string
+) {
+  if (partId === null || partId === undefined) return;
+  const part = await getPartByIdFromDb(partId, userId);
+  if (!part || part.subject_fk !== subjectId) {
+    const error: any = new Error("Part does not belong to this subject");
+    error.code = "GC400";
+    throw error;
+  }
+}
+
 export async function addGrade(newGrade: NewGrade): Promise<number | Problem> {
   try {
     const userId = await getUserId();
     newGrade = await setUserId(newGrade);
+    await assertPartMatchesSubject(
+      newGrade.part_fk,
+      newGrade.subject_fk,
+      userId
+    );
     logger.info(
       "Adding grade=" +
         newGrade.value +
@@ -358,6 +360,7 @@ export async function deleteGradeById(
 export async function updateGrade(grade: Grade): Promise<number | Problem> {
   try {
     const userId = await getUserId();
+    await assertPartMatchesSubject(grade.part_fk, grade.subject_fk, userId);
     logger.info("Updating grade=" + grade.id + " for user=" + userId);
     return catchProblem(await updateGradeInDb(grade, userId));
   } catch (e: any) {

@@ -4,6 +4,7 @@ import { CardSkeleton } from "@/components/cards/card-skeleton";
 import { GradeOverviewForSubject } from "@/components/cards/grade-overview";
 import { GradesForSubject } from "@/components/cards/gradesForSubject/gradesForSubject";
 import { RequiredGradesForSubject } from "@/components/cards/required-grades";
+import { SubjectPartsBreakdown } from "@/components/cards/subject-parts-breakdown";
 import { usePreferences } from "@/components/preferences-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -357,11 +358,18 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                       )}
                     </CardContent>
                   </Card>
+                  <SubjectPartsBreakdown average={average} />
                   <GradesForSubject
                     data={grades}
                     setData={setGrades}
                     refresh={fetchData}
                     subject={subject}
+                    partNames={Object.fromEntries(
+                      (average.partAverages ?? []).map((part) => [
+                        part.partId,
+                        part.name,
+                      ])
+                    )}
                   />
                 </CardBoard>
                 {average && (

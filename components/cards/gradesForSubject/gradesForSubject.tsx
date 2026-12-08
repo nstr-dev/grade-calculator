@@ -44,11 +44,13 @@ export function GradesForSubject({
   setData,
   refresh,
   subject,
+  partNames,
 }: {
   data: GradeWithSubject[];
   setData: Function;
   refresh: Function;
   subject: Subject;
+  partNames?: Record<number, string>;
 }) {
   const t = useTranslations();
   const preferences = usePreferences().preferences!;
@@ -135,7 +137,8 @@ export function GradesForSubject({
                   refresh,
                   setOriginalGrade,
                   isMobile,
-                  colTranslations
+                  colTranslations,
+                  partNames
                 )}
                 data={getGradesForStatus(selectedStatus)}
                 selectedStatus={selectedStatus}
@@ -226,7 +229,8 @@ export function GradesForSubject({
                 refresh,
                 setOriginalGrade,
                 isMobile,
-                colTranslations
+                colTranslations,
+                partNames
               )}
               data={getGradesForStatus(selectedStatus)}
               selectedStatus={selectedStatus}

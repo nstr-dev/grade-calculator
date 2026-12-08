@@ -32,7 +32,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { TimePicker } from "@/components/ui/time-picker";
-import { Grade, Subject } from "@/db/schema";
+import { Grade, Subject, SubjectPart } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import { updateGrade } from "@/lib/services/grade-service";
 import { getAllSubjects } from "@/lib/services/subject-service";
@@ -46,6 +46,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import { PartSelectField } from "./part-select-field";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
 
@@ -65,6 +66,8 @@ export function EditGradeForm({
   const [date, setDate] = useState<Date | undefined>();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [subjectParts, setSubjectParts] = useState<SubjectPart[]>([]);
+  const [defaultMaxPoints, setDefaultMaxPoints] = useState<number | null>();
 
   const [showPointCalc, setShowPointCalc] = useState<boolean>(false);
 
@@ -110,6 +113,7 @@ export function EditGradeForm({
       .gte(0),
     date: z.date(),
     description: z.string().trim().max(maxLengthDescription).optional(),
+    part: z.number().nullable().optional(),
   });
 
   type FormValues = z.infer<typeof FormSchema>;
@@ -119,6 +123,7 @@ export function EditGradeForm({
     weight: originalGrade?.weight ?? 1,
     date: originalGrade?.date ?? new Date(),
     description: originalGrade?.description ?? undefined,
+    part: originalGrade?.part_fk ?? null,
   };
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -126,12 +131,17 @@ export function EditGradeForm({
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
+    if (subjectParts.length > 0 && !data.part) {
+      form.setError("part", { message: t("subjects.parts.select-required") });
+      return;
+    }
     setSubmitting(true);
     const grade: Grade = {
       date: data.date ?? new Date(),
       weight: data.weight ?? 1,
       value: data.grade,
       subject_fk: data.subject,
+      part_fk: subjectParts.length > 0 ? data.part ?? null : null,
       id: originalGrade?.id!,
       userId: originalGrade?.userId!,
       description: data.description ?? null,
@@ -216,6 +226,8 @@ export function EditGradeForm({
                               value={subject.name!}
                               key={subject.id}
                               onSelect={() => {
+                                if (form.getValues("subject") !== subject.id)
+                                  form.setValue("part", null);
                                 form.setValue("subject", subject.id!);
                                 setOpen(false);
                               }}
@@ -241,6 +253,16 @@ export function EditGradeForm({
               <FormMessage />
             </FormItem>
           )}
+        />
+
+        <PartSelectField
+          control={form.control}
+          setValue={form.setValue}
+          onPartsLoaded={setSubjectParts}
+          onPartSelected={(part) => {
+            setShowPointCalc(part.use_points);
+            setDefaultMaxPoints(part.max_points);
+          }}
         />
 
         <FormField
@@ -269,6 +291,7 @@ export function EditGradeForm({
               <PointToGradeCalculator
                 showPointCalc={showPointCalc}
                 setShowPointCalc={setShowPointCalc}
+                defaultMaxPoints={defaultMaxPoints}
                 field={field}
               />
             </FormItem>

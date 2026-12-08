@@ -19,11 +19,17 @@ import {
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { catchProblem } from "@/lib/problem";
+import { setSubjectParts } from "@/lib/services/subject-part-service";
 import { quickCreateSubject } from "@/lib/services/subject-service";
 import { addSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import {
+  SubjectPartFormValue,
+  SubjectPartsField,
+  subjectPartsSchema,
+} from "./subject-parts-field";
 import { Input } from "./ui/input";
 
 export function CreateSubjectForm({
@@ -41,6 +47,7 @@ export function CreateSubjectForm({
   type FormValues = {
     subject: string;
     showInOverview: boolean;
+    parts: SubjectPartFormValue[];
   };
 
   const FormSchema = z.object({
@@ -53,11 +60,13 @@ export function CreateSubjectForm({
       .min(1, { message: t("errors.required") })
       .max(255),
     showInOverview: z.boolean().default(true),
+    parts: subjectPartsSchema(t).default([]),
   });
 
   const defaultValues: DefaultValues<FormValues> = {
     subject: "",
     showInOverview: true,
+    parts: [],
   };
 
   const form = useForm<
@@ -66,6 +75,7 @@ export function CreateSubjectForm({
     z.output<typeof FormSchema>
   >({
     resolver: zodResolver(FormSchema),
+    defaultValues,
   });
 
   async function onSubmit(data: z.output<typeof FormSchema>) {
@@ -81,6 +91,10 @@ export function CreateSubjectForm({
       form.reset(defaultValues);
       form.setFocus("subject");
 
+      if (insertedId && data.parts.length > 0) {
+        catchProblem(await setSubjectParts(insertedId, data.parts), true);
+      }
+
       if (insertedId) {
         addSubjectToast(subject);
         setSubmitting(false);
@@ -91,11 +105,6 @@ export function CreateSubjectForm({
       setSubmitting(false);
     }
   }
-
-  useEffect(() => {
-    form.reset(defaultValues);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <Form {...form}>
@@ -148,6 +157,8 @@ export function CreateSubjectForm({
             </FormItem>
           )}
         />
+
+        <SubjectPartsField control={form.control} setValue={form.setValue} />
 
         <Button
           data-umami-event="Create Subject"

@@ -1,9 +1,9 @@
-import { GradeWithSubject, Preferences } from "@/db/schema";
+import { Grade, GradeWithSubject, Preferences, SubjectPart } from "@/db/schema";
 import { ExportableData, importData } from "@/lib/services/export-service";
 import { clearUserSubjectsGradesByCategory } from "@/lib/services/user-service";
 import { importFailedToast } from "@/lib/toasts";
 import { secondsSinceMidnight } from "@/lib/utils";
-import { AverageWithSubject, Empty } from "@/types/types";
+import { Average, AverageWithSubject, Empty, PartAverage } from "@/types/types";
 
 export function doesGradePass(
   grade: number,
@@ -15,6 +15,91 @@ export function doesGradePass(
     return grade <= passing;
   }
   return grade >= passing;
+}
+
+export type SubjectAverageResult = Omit<Average, "subjectId" | "passing">;
+
+function weightedMean(grades: Grade[]) {
+  let sum = 0;
+  let weightedSum = 0;
+  let totalWeight = 0;
+  for (const grade of grades) {
+    const weight = grade.weight ?? 1;
+    sum += grade.value!;
+    weightedSum += grade.value! * weight;
+    totalWeight += weight;
+  }
+  return {
+    sum,
+    weightedSum,
+    totalWeight,
+    average: totalWeight > 0 ? weightedSum / totalWeight : undefined,
+  };
+}
+
+export function computeSubjectAverage(
+  grades: Grade[],
+  parts: SubjectPart[] = []
+): SubjectAverageResult | undefined {
+  const valid = grades.filter(
+    (grade) => grade.value !== null && grade.value !== undefined
+  );
+  const partIds = new Set(parts.map((part) => part.id));
+  const assigned = valid.filter(
+    (grade) => grade.part_fk !== null && partIds.has(grade.part_fk)
+  );
+
+  if (parts.length === 0 || assigned.length === 0) {
+    const flat = weightedMean(valid);
+    if (flat.average === undefined) return undefined;
+    return {
+      gradeAverage: flat.average,
+      gradeAmount: valid.length,
+      gradeWeightedAmount: flat.totalWeight,
+      gradeSum: flat.sum,
+      gradeWeightedSum: flat.weightedSum,
+    };
+  }
+
+  const perPart = parts.map((part) => {
+    const partGrades = assigned.filter((grade) => grade.part_fk === part.id);
+    return { part, grades: partGrades, ...weightedMean(partGrades) };
+  });
+  const activeWeight = perPart
+    .filter((entry) => entry.average !== undefined)
+    .reduce((acc, entry) => acc + (entry.part.weight ?? 0), 0);
+
+  const counted = weightedMean(assigned);
+  if (activeWeight <= 0 || counted.totalWeight <= 0) return undefined;
+
+  const average =
+    perPart.reduce(
+      (acc, entry) =>
+        entry.average === undefined
+          ? acc
+          : acc + entry.average * (entry.part.weight ?? 0),
+      0
+    ) / activeWeight;
+
+  const partAverages: PartAverage[] = perPart.map((entry) => ({
+    partId: entry.part.id,
+    name: entry.part.name,
+    weight: entry.part.weight,
+    effectiveWeight:
+      entry.average === undefined ? 0 : entry.part.weight / activeWeight,
+    average: entry.average,
+    gradeAmount: entry.grades.length,
+  }));
+
+  return {
+    gradeAverage: average,
+    gradeAmount: assigned.length,
+    gradeWeightedAmount: counted.totalWeight,
+    gradeSum: counted.sum,
+    gradeWeightedSum: average * counted.totalWeight,
+    partAverages,
+    unassignedGradeAmount: valid.length - assigned.length,
+  };
 }
 
 export function getSubjectAverages(averages: AverageWithSubject[]): number {

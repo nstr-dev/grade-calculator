@@ -17,6 +17,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-09T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -36,6 +37,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-08-21T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -55,6 +57,7 @@ export const MOCKDATA: {
         weight: 2,
         date: new Date("2024-09-21T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -74,6 +77,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-02T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -93,6 +97,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-23T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -112,6 +117,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-08-25T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -131,6 +137,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-16T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -150,6 +157,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-14T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -169,6 +177,7 @@ export const MOCKDATA: {
         weight: 0.75,
         date: new Date("2024-09-16T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -188,6 +197,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-24T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -207,6 +217,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-13T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -226,6 +237,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-08-31T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -245,6 +257,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-13T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -264,6 +277,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-24T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {
@@ -283,6 +297,7 @@ export const MOCKDATA: {
         weight: 1,
         date: new Date("2024-09-19T22:00:00.000Z"),
         category_fk: 0,
+        part_fk: null,
         userId: "0",
       },
       subjects: {

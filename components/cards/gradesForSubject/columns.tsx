@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { ColoredGrade } from "@/components/colored-grade";
 import { GradeWeightBadge } from "@/components/grade-weight-badge";
 import { RelativeTimeFormatted } from "@/components/relative-time-formatted";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
 import {
@@ -29,7 +30,8 @@ export function columns(
   refresh: Function,
   setGradeToEdit: Function,
   isMobile: boolean,
-  translations: any
+  translations: any,
+  partNames: Record<number, string> = {}
 ): ColumnDef<GradeWithSubject>[] {
   return [
     {
@@ -85,10 +87,15 @@ export function columns(
       cell: ({ row }) => {
         let value: number = row.original.grades.value!;
         let weight: number = row.original.grades.weight!;
+        let partId = row.original.grades.part_fk;
+        let partName = partId !== null ? partNames[partId] : undefined;
         return (
-          <div className="flex flex-row">
-            <ColoredGrade grade={value} className="ml-2 mr-2" />
+          <div className="flex flex-row gap-1 items-center">
+            <ColoredGrade grade={value} className="ml-2 mr-1" />
             <GradeWeightBadge weight={weight} />
+            {partName && (
+              <Badge variant="outline">{truncateText(partName, 15).text}</Badge>
+            )}
           </div>
         );
       },

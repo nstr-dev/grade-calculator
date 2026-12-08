@@ -24,8 +24,30 @@ export const grades = pgTable("grades", {
   category_fk: integer("category_fk").references(() => categories.id, {
     onDelete: "cascade",
   }),
+  part_fk: integer("part_fk").references(() => subjectParts.id, {
+    onDelete: "set null",
+  }),
   userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
 });
+
+export const subjectParts = pgTable(
+  "subject_parts",
+  {
+    id: serial("id").primaryKey(),
+    name: varchar("name").notNull(),
+    weight: doublePrecision("weight").notNull().default(1),
+    sort_order: integer("sort_order").notNull().default(0),
+    use_points: boolean("use_points").notNull().default(false),
+    max_points: doublePrecision("max_points"),
+    subject_fk: integer("subject_fk")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => ({
+    unq: unique().on(t.subject_fk, t.name),
+  })
+);
 
 export const subjects = pgTable(
   "subjects",
@@ -148,12 +170,16 @@ export type Grade = typeof grades.$inferSelect;
 export type GradeWithSubject = {
   grades: Grade;
   subjects: Subject;
+  subject_parts?: SubjectPart | null;
 };
 export type NewGrade = typeof grades.$inferInsert;
 export type NewGradeWithNewSubject = {
   grades: NewGrade;
   subjects: NewSubject;
 };
+
+export type SubjectPart = typeof subjectParts.$inferSelect;
+export type NewSubjectPart = typeof subjectParts.$inferInsert;
 
 export type Subject = typeof subjects.$inferSelect;
 export type NewSubject = typeof subjects.$inferInsert;

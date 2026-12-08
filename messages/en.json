@@ -88,6 +88,33 @@
       "title": "Relevant for academic promotion",
       "description-included": "This subject will be <highlight>included</highlight> while calculating the total average",
       "description-excluded": "This subject will be <highlight>ignored</highlight> while calculating the total average"
+    },
+    "parts": {
+      "title": "Parts",
+      "description": "Split this subject into weighted parts (e.g. exams, quizzes, assignments). Each part's average counts towards the subject average by its weight.",
+      "name-placeholder": "Part name",
+      "weight-placeholder": "Weight %",
+      "add": "Add part",
+      "remove": "Remove part",
+      "duplicate": "Part names must be unique",
+      "select": "Part",
+      "select-required": "Please select a part",
+      "breakdown-title": "Parts",
+      "breakdown-desc": "How each part contributes to this subject's average",
+      "weight-info": "Weight {weight}% (currently counts {share}%)",
+      "no-grades": "No grades yet",
+      "unassigned": "{count, plural, =1 {# grade is} other {# grades are}} not assigned to a part and ignored in the average",
+      "empty": "Optional: split this subject into weighted parts, e.g. exams 40%, quizzes 30%, assignments 30%.",
+      "split": "Split into parts",
+      "total-ok": "Weights add up to 100%",
+      "remaining": "{remaining}% left to assign",
+      "over": "{over}% over 100%",
+      "balance": "Balance evenly",
+      "auto-hint": "Balanced automatically to reach 100%",
+      "reset-weight": "Reset to automatic weight",
+      "use-points": "Enter as points",
+      "max-points": "Max. points",
+      "max-points-placeholder": "Optional"
     }
   },
   "preferences": {

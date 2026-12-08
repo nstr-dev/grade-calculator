@@ -18,11 +18,21 @@ import { LoadingSpinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Subject } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
+import {
+  getPartsBySubject,
+  setSubjectParts,
+} from "@/lib/services/subject-part-service";
 import { updateSubject } from "@/lib/services/subject-service";
 import { editSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import {
+  SubjectPartFormValue,
+  SubjectPartsField,
+  partsToFormValues,
+  subjectPartsSchema,
+} from "./subject-parts-field";
 import { Input } from "./ui/input";
 
 export function EditSubjectForm({
@@ -40,6 +50,7 @@ export function EditSubjectForm({
   type FormValues = {
     subject: string;
     showInOverview: boolean;
+    parts: SubjectPartFormValue[];
   };
 
   const FormSchema = z.object({
@@ -52,15 +63,18 @@ export function EditSubjectForm({
       .min(1, { message: t("errors.required") })
       .max(255),
     showInOverview: z.boolean(),
+    parts: subjectPartsSchema(t),
   });
 
   const defaultValues: DefaultValues<FormValues> = {
     subject: originalSubject?.name || "",
     showInOverview: originalSubject?.weight === 1,
+    parts: [],
   };
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
+    defaultValues,
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
@@ -72,6 +86,9 @@ export function EditSubjectForm({
       weight,
     } as Subject;
     let subjectName: string = catchProblem(await updateSubject(newSubject));
+    if (subjectName && originalSubject?.id) {
+      catchProblem(await setSubjectParts(originalSubject.id, data.parts));
+    }
 
     form.reset(defaultValues);
     form.setFocus("subject");
@@ -85,7 +102,13 @@ export function EditSubjectForm({
   }
 
   useEffect(() => {
-    form.reset(defaultValues);
+    const loadParts = async () => {
+      if (!originalSubject?.id) return;
+      const parts = catchProblem(await getPartsBySubject(originalSubject.id));
+      if (!parts) return;
+      form.setValue("parts", partsToFormValues(parts));
+    };
+    loadParts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -140,6 +163,8 @@ export function EditSubjectForm({
             </FormItem>
           )}
         />
+
+        <SubjectPartsField control={form.control} setValue={form.setValue} />
 
         <Button
           data-umami-event="Edit Subject"

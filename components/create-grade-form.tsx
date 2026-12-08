@@ -32,7 +32,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { TimePicker } from "@/components/ui/time-picker";
-import { NewGrade, Subject } from "@/db/schema";
+import { NewGrade, Subject, SubjectPart } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import { addGrade } from "@/lib/services/grade-service";
 import { getAllSubjects } from "@/lib/services/subject-service";
@@ -46,6 +46,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import { PartSelectField } from "./part-select-field";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
 
@@ -64,6 +65,8 @@ export function CreateGradeForm({
   const [date, setDate] = useState<Date | undefined>();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [subjectParts, setSubjectParts] = useState<SubjectPart[]>([]);
+  const [defaultMaxPoints, setDefaultMaxPoints] = useState<number | null>();
 
   const [showPointCalc, setShowPointCalc] = useState<boolean>(false);
 
@@ -108,6 +111,7 @@ export function CreateGradeForm({
       .optional(),
     date: z.date().optional(),
     description: z.string().trim().max(maxLengthDescription).optional(),
+    part: z.number().nullable().optional(),
   });
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -115,12 +119,17 @@ export function CreateGradeForm({
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
+    if (subjectParts.length > 0 && !data.part) {
+      form.setError("part", { message: t("subjects.parts.select-required") });
+      return;
+    }
     setSubmitting(true);
     const grade: NewGrade = {
       date: data.date,
       weight: data.weight,
       value: data.grade,
       subject_fk: data.subject,
+      part_fk: data.part ?? null,
       description: data.description,
       category_fk: categoryState.category?.id,
     };
@@ -197,6 +206,8 @@ export function CreateGradeForm({
                               value={subject.name!}
                               key={subject.id}
                               onSelect={() => {
+                                if (form.getValues("subject") !== subject.id)
+                                  form.setValue("part", null);
                                 form.setValue("subject", subject.id!);
                                 setOpen(false);
                               }}
@@ -222,6 +233,16 @@ export function CreateGradeForm({
               <FormMessage />
             </FormItem>
           )}
+        />
+
+        <PartSelectField
+          control={form.control}
+          setValue={form.setValue}
+          onPartsLoaded={setSubjectParts}
+          onPartSelected={(part) => {
+            setShowPointCalc(part.use_points);
+            setDefaultMaxPoints(part.max_points);
+          }}
         />
 
         <FormField
@@ -250,6 +271,7 @@ export function CreateGradeForm({
               <PointToGradeCalculator
                 showPointCalc={showPointCalc}
                 setShowPointCalc={setShowPointCalc}
+                defaultMaxPoints={defaultMaxPoints}
                 field={field}
               />
             </FormItem>

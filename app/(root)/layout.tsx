@@ -120,7 +120,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       {process.env.UMAMI_SCRIPT_URL && process.env.UMAMI_DATA_WEBSITE_ID && (
         <Script
           defer

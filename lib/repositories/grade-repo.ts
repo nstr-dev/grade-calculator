@@ -6,6 +6,7 @@ import {
   GradeWithSubject,
   NewGrade,
   Subject,
+  subjectParts,
   subjects,
 } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
@@ -42,6 +43,7 @@ export async function getAllGradesWithSubjectFromDb(
       .select()
       .from(grades)
       .innerJoin(subjects, eq(grades.subject_fk, subjects.id))
+      .leftJoin(subjectParts, eq(grades.part_fk, subjectParts.id))
       .where(and(eq(grades.userId, userId), eq(grades.category_fk, categoryId)))
       .execute();
     return result;
@@ -50,6 +52,7 @@ export async function getAllGradesWithSubjectFromDb(
       .select()
       .from(grades)
       .innerJoin(subjects, eq(grades.subject_fk, subjects.id))
+      .leftJoin(subjectParts, eq(grades.part_fk, subjectParts.id))
       .where(eq(grades.userId, userId))
       .execute();
     return result;

@@ -113,7 +113,7 @@ export function AllSubjects({
             <DialogTrigger asChild>
               <Button variant="secondary">{t("subjects.add")}</Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>{t("subjects.add")}</DialogTitle>
                 <DialogDescription>{t("subjects.add-desc")}</DialogDescription>
@@ -165,7 +165,7 @@ export function AllSubjects({
               </Alert>
             ) : (
               <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent className="sm:max-w-[425px]">
+                <DialogContent className="sm:max-w-lg">
                   <DialogHeader>
                     <DialogTitle>
                       {t("subjects.actions.edit-title")}
