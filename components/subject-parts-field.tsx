@@ -21,7 +21,7 @@ import {
   Trash,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -202,10 +202,13 @@ export function SubjectPartsField({
     });
   }, [parts, setValue]);
 
-  const lastTotal = useRef(0);
-  if (parts.every((part) => Number.isFinite(part?.weight)))
-    lastTotal.current = parts.reduce((acc, part) => acc + part.weight, 0);
-  const total = lastTotal.current;
+  const [lastTotal, setLastTotal] = useState(0);
+  const currentTotal = parts.every((part) => Number.isFinite(part?.weight))
+    ? parts.reduce((acc, part) => acc + part.weight, 0)
+    : null;
+  if (currentTotal !== null && currentTotal !== lastTotal)
+    setLastTotal(currentTotal);
+  const total = currentTotal ?? lastTotal;
   const hasManual = parts.some((part) => !part?.auto);
 
   const addPart = () =>
