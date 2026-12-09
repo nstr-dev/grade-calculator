@@ -187,6 +187,44 @@ function WeightTotal({
   );
 }
 
+function ExistingGradesPartSelect({
+  labels,
+  keys,
+  value,
+  onChange,
+}: Readonly<{
+  labels: string[];
+  keys: string[];
+  value: number;
+  onChange: (index: number) => void;
+}>) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex max-w-48 items-baseline gap-0.5 align-bottom font-medium text-foreground underline decoration-dotted underline-offset-4 hover:decoration-solid"
+        >
+          <span className="truncate">{labels[value]}</span>
+          <ChevronDown className="size-3.5 shrink-0 self-center" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuRadioGroup
+          value={String(value)}
+          onValueChange={(selected) => onChange(Number(selected))}
+        >
+          {labels.map((label, index) => (
+            <DropdownMenuRadioItem key={keys[index]} value={String(index)}>
+              {truncateText(label, 30).text}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function SubjectPartsField({
   control,
   setValue,
@@ -240,6 +278,15 @@ export function SubjectPartsField({
     if (index < assignTo) setValue("assignExistingTo", assignTo - 1);
     else if (index === assignTo) setValue("assignExistingTo", 0);
   };
+
+  const partSelect = (
+    <ExistingGradesPartSelect
+      labels={fields.map((_, index) => partLabel(index))}
+      keys={fields.map((item) => item.id)}
+      value={assignTo}
+      onChange={(index) => setValue("assignExistingTo", index)}
+    />
+  );
 
   const addPart = () =>
     append(
@@ -443,36 +490,7 @@ export function SubjectPartsField({
               <p>
                 {t.rich("subjects.parts.existing-grades", {
                   count: unassignedGradeCount,
-                  part: () => (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          className="inline-flex max-w-48 items-baseline gap-0.5 align-bottom font-medium text-foreground underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                        >
-                          <span className="truncate">{partLabel(assignTo)}</span>
-                          <ChevronDown className="size-3.5 shrink-0 self-center" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start">
-                        <DropdownMenuRadioGroup
-                          value={String(assignTo)}
-                          onValueChange={(value) =>
-                            setValue("assignExistingTo", Number(value))
-                          }
-                        >
-                          {fields.map((item, index) => (
-                            <DropdownMenuRadioItem
-                              key={item.id}
-                              value={String(index)}
-                            >
-                              {truncateText(partLabel(index), 30).text}
-                            </DropdownMenuRadioItem>
-                          ))}
-                        </DropdownMenuRadioGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  ),
+                  part: () => partSelect,
                 })}
               </p>
             </div>
