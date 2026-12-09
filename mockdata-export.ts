@@ -527,6 +527,7 @@ export const MOCKDATA: {
         category_fk: 0,
         userId: "0",
       },
+      partCount: 3,
     },
     {
       average: {
@@ -592,6 +593,7 @@ export const MOCKDATA: {
         category_fk: 0,
         userId: "0",
       },
+      partCount: 2,
     },
     {
       average: {
@@ -681,6 +683,7 @@ export const MOCKDATA: {
         category_fk: 0,
         userId: "0",
       },
+      partCount: 3,
     },
   ],
   failingData: (data: AverageWithSubject[]) =>

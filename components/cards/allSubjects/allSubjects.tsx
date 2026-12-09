@@ -90,6 +90,7 @@ export function AllSubjects({
         delete: t("subjects.actions.delete"),
         view: t("subjects.actions.view"),
       },
+      partCount: (count: number) => t("subjects.parts.count", { count }),
     },
   };
 

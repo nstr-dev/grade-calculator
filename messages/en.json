@@ -125,7 +125,8 @@
       "final-rounded": "Final grade {rounded} (rounded from {raw})",
       "move-grades": "{count, plural, =1 {The grade of this part} other {The # grades of this part}} will be moved to <part></part> when you save.",
       "group-name-placeholder": "{name} (name optional)",
-      "group": "Group"
+      "group": "Group",
+      "count": "{count, plural, =1 {# part} other {# parts}}"
     },
     "rounding": {
       "label": "Rounding",

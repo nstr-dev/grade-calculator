@@ -21,6 +21,7 @@ import {
 import { getPartByIdFromDb, getPartsBySubjectFromDb } from "@/lib/repositories/subject-part-repo";
 import {
   computeSubjectAverage,
+  leafParts,
   doesGradePass,
 } from "@/lib/services/notAsyncLogic";
 import { getPreferencesElseGetDefault } from "@/lib/services/preferences-service";
@@ -151,8 +152,10 @@ export async function getGradeAverageWithSubjectBySubject(
       parts,
       resolvedSubject?.rounding
     );
-    if (!result) return { subject: resolvedSubject };
+    const partCount = leafParts(parts).length;
+    if (!result) return { subject: resolvedSubject, partCount };
     return {
+      partCount,
       average: {
         ...result,
         subjectId: resolvedSubject.id,

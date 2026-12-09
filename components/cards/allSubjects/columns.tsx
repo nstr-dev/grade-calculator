@@ -52,24 +52,33 @@ export function columns(
           isMobile ? 16 : 20
         ).text;
 
+        const partCount = row.original.partCount ?? 0;
+
         return (
-          <>
+          <div className="flex items-center gap-1">
             <SubjectGradeBadge
               average={row.original}
               className="mr-1"
               hideText
             />
-            <Link
-              href={`/subject/${row.original.subject.id}`}
-              title={truncated ? subject : undefined}
-              className={cn(
-                "text-left text-wrap break-words max-w-40 underline-offset-4 hover:underline",
-                isIrrelevant && "text-muted-foreground"
+            <div className="flex flex-col">
+              <Link
+                href={`/subject/${row.original.subject.id}`}
+                title={truncated ? subject : undefined}
+                className={cn(
+                  "text-left text-wrap break-words max-w-40 underline-offset-4 hover:underline",
+                  isIrrelevant && "text-muted-foreground"
+                )}
+              >
+                {truncatedSubject}
+              </Link>
+              {partCount > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {translations.subjects.partCount(partCount)}
+                </span>
               )}
-            >
-              {truncatedSubject}
-            </Link>
-          </>
+            </div>
+          </div>
         );
       },
     },

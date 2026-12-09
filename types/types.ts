@@ -31,4 +31,5 @@ export type Average = {
 export type AverageWithSubject = {
   subject: Subject,
   average?: Average | Empty,
+  partCount?: number,
 }

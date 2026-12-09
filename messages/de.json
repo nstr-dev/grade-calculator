@@ -323,7 +323,8 @@
       "final-rounded": "Schlussnote {rounded} (gerundet von {raw})",
       "move-grades": "{count, plural, =1 {Die Note dieses Teils wird} other {Die # Noten dieses Teils werden}} beim Speichern <part></part> zugeordnet.",
       "group-name-placeholder": "{name} (Name optional)",
-      "group": "Gruppe"
+      "group": "Gruppe",
+      "count": "{count, plural, =1 {# Teil} other {# Teile}}"
     },
     "rounding": {
       "label": "Rundung",

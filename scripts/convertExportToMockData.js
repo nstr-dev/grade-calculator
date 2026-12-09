@@ -211,11 +211,14 @@ function buildMockData(exported) {
         .filter(({ grades }) => grades.subject_fk === subject.id)
         .map(({ grades }) => grades);
       if (grades.length === 0) return undefined;
-      const result = computeAverage(
-        grades,
-        parts.filter((part) => part.subject_fk === subject.id),
-        subject.rounding
+      const subjectParts = parts.filter(
+        (part) => part.subject_fk === subject.id
       );
+      const result = computeAverage(grades, subjectParts, subject.rounding);
+      const parentIds = new Set(subjectParts.map((part) => part.parent_fk));
+      const partCount = subjectParts.filter(
+        (part) => !parentIds.has(part.id)
+      ).length;
       return {
         average: {
           subjectId: subject.id,
@@ -223,6 +226,7 @@ function buildMockData(exported) {
           passing: result.gradeAverage >= exported.preferences.passingGrade,
         },
         subject,
+        ...(partCount > 0 ? { partCount } : {}),
       };
     })
     .filter(Boolean);
