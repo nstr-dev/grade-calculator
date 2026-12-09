@@ -30,7 +30,7 @@ import {
   Trash,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -186,6 +186,8 @@ function WeightTotal({
     </div>
   );
 }
+
+const richElement = (element: ReactNode) => () => element;
 
 function ExistingGradesPartSelect({
   labels,
@@ -490,7 +492,7 @@ export function SubjectPartsField({
               <p>
                 {t.rich("subjects.parts.existing-grades", {
                   count: unassignedGradeCount,
-                  part: () => partSelect,
+                  part: richElement(partSelect),
                 })}
               </p>
             </div>
