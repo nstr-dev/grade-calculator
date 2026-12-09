@@ -23,12 +23,14 @@ import { deleteGradeToast } from "@/lib/toasts";
 import { getSortedColumnIcon, truncateText } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { Edit, MoreHorizontal, Trash } from "lucide-react";
+import Link from "next/link";
 import { isMobile } from "react-device-detect";
 
 export function columns(
   refresh: Function,
   setGradeToEdit: Function,
-  translations: any
+  translations: any,
+  linkSubject = false
 ): ColumnDef<GradeWithSubject>[] {
   return [
     {
@@ -47,28 +49,53 @@ export function columns(
       },
       cell: ({ row }) => {
         let subject: string = row.original.subjects.name!;
-        let truncated: boolean = truncateText(
-          subject,
-          isMobile ? 16 : 20
-        ).truncated;
-        let truncatedSubject: string = truncateText(
-          subject,
-          isMobile ? 16 : 20
-        ).text;
+        let partName = row.original.subject_parts?.name;
+        let maxLength = isMobile ? 16 : 20;
+        let truncated: boolean = truncateText(subject, maxLength).truncated;
+        let truncatedSubject: string = truncateText(subject, maxLength).text;
+        let part = partName && (
+          <p className="text-xs text-muted-foreground">
+            {truncateText(partName, maxLength).text}
+          </p>
+        );
+
+        if (linkSubject) {
+          return (
+            <Link
+              href={`/subject/${row.original.subjects.id}`}
+              title={truncated ? subject : undefined}
+              className="group block ml-2 max-w-40 text-left text-wrap break-words"
+            >
+              <span className="underline-offset-4 group-hover:underline">
+                {truncatedSubject}
+              </span>
+              {part}
+            </Link>
+          );
+        }
 
         if (truncated) {
           return (
             <Popover>
               <PopoverTrigger className="text-left ml-2 text-wrap break-words max-w-40">
                 {truncatedSubject}
+                {part}
               </PopoverTrigger>
               <PopoverContent className="w-fit max-w-80 text-wrap break-words">
                 <p>{subject}</p>
+                {partName && (
+                  <p className="text-sm text-muted-foreground">{partName}</p>
+                )}
               </PopoverContent>
             </Popover>
           );
         }
-        return <p className="ml-2">{subject}</p>;
+        return (
+          <div className="ml-2">
+            <p>{subject}</p>
+            {part}
+          </div>
+        );
       },
     },
     {

@@ -5,44 +5,34 @@ import { Label } from "@/components/ui/label";
 import { getGradeFromPointsWithBestGradeAtPercentage } from "@/lib/services/notAsyncLogic";
 import { CalculatorIcon, XIcon, ZapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ControllerRenderProps } from "react-hook-form";
 import { Asterisk } from "./ui/asterisk";
 import { Input } from "./ui/input";
 
-type GradeFormField =
-  | ControllerRenderProps<
-      {
-        grade: number;
-        subject: number;
-        description?: string;
-        weight?: number;
-        date?: Date;
-      },
-      "grade"
-    >
-  | ControllerRenderProps<
-      {
-        date: Date;
-        weight: number;
-        grade: number;
-        subject: number;
-        description?: string;
-      },
-      "grade"
-    >;
+type GradeFormField = ControllerRenderProps<any, "grade">;
 
 export function PointToGradeCalculator({
   field,
   showPointCalc,
   setShowPointCalc,
+  defaultMaxPoints,
 }: {
   field: GradeFormField;
   showPointCalc: boolean;
   setShowPointCalc: Function;
+  defaultMaxPoints?: number | null;
 }) {
   const [points, setPoints] = useState<number | undefined>();
-  const [maxPoints, setMaxPoints] = useState<number | undefined>();
+  const [maxPoints, setMaxPoints] = useState<number | undefined>(
+    defaultMaxPoints ?? undefined
+  );
+
+  const [previousDefault, setPreviousDefault] = useState(defaultMaxPoints);
+  if (defaultMaxPoints !== previousDefault) {
+    setPreviousDefault(defaultMaxPoints);
+    if (defaultMaxPoints) setMaxPoints(defaultMaxPoints);
+  }
   const [bestGradeAtPercentage, setBestGradeAtPercentage] = useState<
     number | undefined
   >();
@@ -73,6 +63,11 @@ export function PointToGradeCalculator({
     );
   }
 
+  useEffect(() => {
+    if (showPointCalc) triggerPointCalculation(field);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [points, maxPoints, bestGradeAtPercentage, showPointCalc]);
+
   const t = useTranslations();
 
   return showPointCalc ? (
@@ -93,7 +88,8 @@ export function PointToGradeCalculator({
           </Label>
           <Input
             id="point_calc_points"
-            value={points}
+            autoFocus
+            value={points ?? ""}
             onChange={(e) => {
               if (e.target.value === "") setPoints(undefined);
               else setPoints(Number(e.target.value));
@@ -110,7 +106,7 @@ export function PointToGradeCalculator({
           </Label>
           <Input
             id="point_calc_max_points"
-            value={maxPoints}
+            value={maxPoints ?? ""}
             onChange={(e) => {
               if (e.target.value === "") setMaxPoints(undefined);
               else setMaxPoints(Number(e.target.value));
@@ -128,7 +124,7 @@ export function PointToGradeCalculator({
         </Label>
         <div className="w-full flex flex-row gap-2 items-center">
           <Input
-            value={bestGradeAtPercentage}
+            value={bestGradeAtPercentage ?? ""}
             onChange={(e) => {
               if (e.target.value === "") setBestGradeAtPercentage(undefined);
               else if (Number(e.target.value) > 100)

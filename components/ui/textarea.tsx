@@ -15,6 +15,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         )}
         ref={ref}
         {...props}
+        {...("value" in props && props.value === undefined && { value: "" })}
       />
     )
   }

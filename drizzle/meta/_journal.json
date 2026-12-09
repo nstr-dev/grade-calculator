@@ -57,6 +57,34 @@
       "when": 1721222785159,
       "tag": "0007_melted_cobalt_man",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796726489272,
+      "tag": "0008_multi_part_subjects",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796727244872,
+      "tag": "0009_subject_part_points",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796817827758,
+      "tag": "0010_subject_part_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796819011656,
+      "tag": "0011_optional_group_name",
+      "breakpoints": true
     }
   ]
 }

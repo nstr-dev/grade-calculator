@@ -1,4 +1,5 @@
 import {
+  AnyPgColumn,
   boolean,
   doublePrecision,
   integer,
@@ -24,8 +25,35 @@ export const grades = pgTable("grades", {
   category_fk: integer("category_fk").references(() => categories.id, {
     onDelete: "cascade",
   }),
+  part_fk: integer("part_fk").references(() => subjectParts.id, {
+    onDelete: "set null",
+  }),
   userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
 });
+
+export const subjectParts = pgTable(
+  "subject_parts",
+  {
+    id: serial("id").primaryKey(),
+    name: varchar("name"),
+    weight: doublePrecision("weight").notNull().default(1),
+    sort_order: integer("sort_order").notNull().default(0),
+    use_points: boolean("use_points").notNull().default(false),
+    max_points: doublePrecision("max_points"),
+    rounding: doublePrecision("rounding"),
+    parent_fk: integer("parent_fk").references(
+      (): AnyPgColumn => subjectParts.id,
+      { onDelete: "cascade" }
+    ),
+    subject_fk: integer("subject_fk")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => ({
+    unq: unique().on(t.subject_fk, t.name),
+  })
+);
 
 export const subjects = pgTable(
   "subjects",
@@ -33,6 +61,7 @@ export const subjects = pgTable(
     id: serial("id").primaryKey(),
     name: varchar("name"),
     weight: doublePrecision("weight").default(1),
+    rounding: doublePrecision("rounding"),
     category_fk: integer("category_fk").references(() => categories.id, {
       onDelete: "cascade",
     }),
@@ -148,12 +177,16 @@ export type Grade = typeof grades.$inferSelect;
 export type GradeWithSubject = {
   grades: Grade;
   subjects: Subject;
+  subject_parts?: SubjectPart | null;
 };
 export type NewGrade = typeof grades.$inferInsert;
 export type NewGradeWithNewSubject = {
   grades: NewGrade;
   subjects: NewSubject;
 };
+
+export type SubjectPart = typeof subjectParts.$inferSelect;
+export type NewSubjectPart = typeof subjectParts.$inferInsert;
 
 export type Subject = typeof subjects.$inferSelect;
 export type NewSubject = typeof subjects.$inferInsert;

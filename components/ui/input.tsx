@@ -16,6 +16,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         ref={ref}
         {...props}
+        {...("value" in props && props.value === undefined && { value: "" })}
       />
     )
   }

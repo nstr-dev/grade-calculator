@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { useCategory } from "@/components/category-provider";
+import { PointToGradeCalculator } from "@/components/point-to-grade-calculator";
 import { usePreferences } from "@/components/preferences-provider";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -24,7 +25,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { TimePicker } from "@/components/ui/time-picker";
-import { NewGrade, Subject } from "@/db/schema";
+import { NewGrade, Subject, SubjectPart } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import { addGrade } from "@/lib/services/grade-service";
 import { addGradeToast } from "@/lib/toasts";
@@ -37,6 +38,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import { PartSelectField } from "./part-select-field";
 import { Input } from "./ui/input";
 
 export function CreateGradeFormForSubject({
@@ -53,6 +55,9 @@ export function CreateGradeFormForSubject({
   const categoryState = useCategory();
   const [date, setDate] = useState<Date | undefined>();
   const [submitting, setSubmitting] = useState(false);
+  const [subjectParts, setSubjectParts] = useState<SubjectPart[]>([]);
+  const [defaultMaxPoints, setDefaultMaxPoints] = useState<number | null>();
+  const [showPointCalc, setShowPointCalc] = useState<boolean>(false);
 
   const maxLengthDescription = 255;
 
@@ -76,6 +81,7 @@ export function CreateGradeFormForSubject({
       .optional(),
     date: z.date().optional(),
     description: z.string().trim().max(maxLengthDescription).optional(),
+    part: z.number().nullable().optional(),
   });
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -83,12 +89,17 @@ export function CreateGradeFormForSubject({
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
+    if (subjectParts.length > 0 && !data.part) {
+      form.setError("part", { message: t("subjects.parts.select-required") });
+      return;
+    }
     setSubmitting(true);
     const grade: NewGrade = {
       date: data.date,
       weight: data.weight,
       value: data.grade,
       subject_fk: subject.id,
+      part_fk: data.part ?? null,
       description: data.description,
       category_fk: categoryState.category?.id,
     };
@@ -122,6 +133,17 @@ export function CreateGradeFormForSubject({
           <FormMessage />
         </FormItem>
 
+        <PartSelectField
+          control={form.control}
+          setValue={form.setValue}
+          subjectId={subject.id}
+          onPartsLoaded={setSubjectParts}
+          onPartSelected={(part) => {
+            setShowPointCalc(part.use_points);
+            setDefaultMaxPoints(part.max_points);
+          }}
+        />
+
         <FormField
           control={form.control}
           name="grade"
@@ -135,6 +157,7 @@ export function CreateGradeFormForSubject({
                 <Input
                   type="number"
                   step="any"
+                  disabled={showPointCalc}
                   placeholder={t("grades.add-placeholder")}
                   {...field}
                   onChange={(e) => {
@@ -144,6 +167,12 @@ export function CreateGradeFormForSubject({
                 />
               </FormControl>
               <FormMessage />
+              <PointToGradeCalculator
+                showPointCalc={showPointCalc}
+                setShowPointCalc={setShowPointCalc}
+                defaultMaxPoints={defaultMaxPoints}
+                field={field}
+              />
             </FormItem>
           )}
         />

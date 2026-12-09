@@ -16,13 +16,25 @@ import {
 } from "@/components/ui/form";
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { Subject } from "@/db/schema";
+import { Grade, Subject } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
+import {
+  getPartsBySubject,
+  setSubjectParts,
+} from "@/lib/services/subject-part-service";
+import { getGradesBySubject } from "@/lib/services/grade-service";
 import { updateSubject } from "@/lib/services/subject-service";
 import { editSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import { SubjectRoundingField } from "@/components/rounding-select";
+import {
+  SubjectPartFormValue,
+  SubjectPartsField,
+  partsToFormValues,
+  subjectPartsSchema,
+} from "./subject-parts-field";
 import { Input } from "./ui/input";
 
 export function EditSubjectForm({
@@ -40,6 +52,9 @@ export function EditSubjectForm({
   type FormValues = {
     subject: string;
     showInOverview: boolean;
+    rounding: number | null;
+    parts: SubjectPartFormValue[];
+    assignExistingTo: number;
   };
 
   const FormSchema = z.object({
@@ -52,15 +67,22 @@ export function EditSubjectForm({
       .min(1, { message: t("errors.required") })
       .max(255),
     showInOverview: z.boolean(),
+    rounding: z.number().positive().nullable(),
+    parts: subjectPartsSchema(t),
+    assignExistingTo: z.number().int().min(0),
   });
 
   const defaultValues: DefaultValues<FormValues> = {
     subject: originalSubject?.name || "",
     showInOverview: originalSubject?.weight === 1,
+    rounding: originalSubject?.rounding ?? null,
+    parts: [],
+    assignExistingTo: 0,
   };
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
+    defaultValues,
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
@@ -70,8 +92,16 @@ export function EditSubjectForm({
       ...originalSubject,
       name: data.subject,
       weight,
+      rounding: data.rounding,
     } as Subject;
     let subjectName: string = catchProblem(await updateSubject(newSubject));
+    if (subjectName && originalSubject?.id) {
+      catchProblem(await setSubjectParts(
+          originalSubject.id,
+          data.parts,
+          data.assignExistingTo
+        ));
+    }
 
     form.reset(defaultValues);
     form.setFocus("subject");
@@ -84,8 +114,33 @@ export function EditSubjectForm({
     setOpen(false);
   }
 
+  const [unassignedGradeCount, setUnassignedGradeCount] = useState(0);
+  const [gradeCountByPart, setGradeCountByPart] = useState<
+    Record<number, number>
+  >({});
+
   useEffect(() => {
-    form.reset(defaultValues);
+    const loadParts = async () => {
+      if (!originalSubject?.id) return;
+      const [parts, grades] = await Promise.all([
+        getPartsBySubject(originalSubject.id),
+        getGradesBySubject(originalSubject.id),
+      ]);
+      const loadedGrades: Grade[] = catchProblem(grades) ?? [];
+      setUnassignedGradeCount(
+        loadedGrades.filter((grade) => grade.part_fk === null).length
+      );
+      const counts: Record<number, number> = {};
+      for (const grade of loadedGrades) {
+        if (grade.part_fk !== null)
+          counts[grade.part_fk] = (counts[grade.part_fk] ?? 0) + 1;
+      }
+      setGradeCountByPart(counts);
+      const loadedParts = catchProblem(parts);
+      if (!loadedParts) return;
+      form.setValue("parts", partsToFormValues(loadedParts));
+    };
+    void loadParts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -139,6 +194,15 @@ export function EditSubjectForm({
               </FormControl>
             </FormItem>
           )}
+        />
+
+        <SubjectRoundingField control={form.control} />
+
+        <SubjectPartsField
+          control={form.control}
+          setValue={form.setValue}
+          unassignedGradeCount={unassignedGradeCount}
+          gradeCountByPart={gradeCountByPart}
         />
 
         <Button

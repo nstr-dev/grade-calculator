@@ -15,7 +15,10 @@
         "date": "2024-09-09T22:00:00.000Z",
         "description": "Trigonometry"
       },
-      "subjects": { "name": "Maths" }
+      "subjects": {
+        "name": "Maths"
+      },
+      "partName": "Exams"
     },
     {
       "grades": {
@@ -24,7 +27,10 @@
         "date": "2024-08-21T22:00:00.000Z",
         "description": "Statistics I"
       },
-      "subjects": { "name": "Maths" }
+      "subjects": {
+        "name": "Maths"
+      },
+      "partName": "Homework"
     },
     {
       "grades": {
@@ -33,7 +39,10 @@
         "date": "2024-09-21T22:00:00.000Z",
         "description": "Calculus"
       },
-      "subjects": { "name": "Maths" }
+      "subjects": {
+        "name": "Maths"
+      },
+      "partName": "Exams"
     },
     {
       "grades": {
@@ -42,7 +51,9 @@
         "date": "2024-09-02T22:00:00.000Z",
         "description": "Poetry Analysis"
       },
-      "subjects": { "name": "English" }
+      "subjects": {
+        "name": "English"
+      }
     },
     {
       "grades": {
@@ -51,7 +62,9 @@
         "date": "2024-09-23T22:00:00.000Z",
         "description": "Grammar Unit 8"
       },
-      "subjects": { "name": "English" }
+      "subjects": {
+        "name": "English"
+      }
     },
     {
       "grades": {
@@ -60,7 +73,9 @@
         "date": "2024-08-25T22:00:00.000Z",
         "description": "Essay \"Pollution\""
       },
-      "subjects": { "name": "English" }
+      "subjects": {
+        "name": "English"
+      }
     },
     {
       "grades": {
@@ -69,7 +84,9 @@
         "date": "2024-09-16T22:00:00.000Z",
         "description": "Fitness Test"
       },
-      "subjects": { "name": "PE" }
+      "subjects": {
+        "name": "PE"
+      }
     },
     {
       "grades": {
@@ -78,7 +95,9 @@
         "date": "2024-09-14T22:00:00.000Z",
         "description": "20 Minutes Run"
       },
-      "subjects": { "name": "PE" }
+      "subjects": {
+        "name": "PE"
+      }
     },
     {
       "grades": {
@@ -87,7 +106,10 @@
         "date": "2024-09-16T22:00:00.000Z",
         "description": "Fiscal Policy"
       },
-      "subjects": { "name": "Economy" }
+      "subjects": {
+        "name": "Economy"
+      },
+      "partName": "Project"
     },
     {
       "grades": {
@@ -96,7 +118,10 @@
         "date": "2024-09-24T22:00:00.000Z",
         "description": "International trade"
       },
-      "subjects": { "name": "Economy" }
+      "subjects": {
+        "name": "Economy"
+      },
+      "partName": "Exams"
     },
     {
       "grades": {
@@ -105,7 +130,10 @@
         "date": "2024-09-13T22:00:00.000Z",
         "description": "Inflation"
       },
-      "subjects": { "name": "Economy" }
+      "subjects": {
+        "name": "Economy"
+      },
+      "partName": "Exams"
     },
     {
       "grades": {
@@ -114,7 +142,10 @@
         "date": "2024-08-31T22:00:00.000Z",
         "description": "Mechanics"
       },
-      "subjects": { "name": "Physics" }
+      "subjects": {
+        "name": "Physics"
+      },
+      "partName": "Theory"
     },
     {
       "grades": {
@@ -123,33 +154,119 @@
         "date": "2024-09-13T22:00:00.000Z",
         "description": "Dynamics"
       },
-      "subjects": { "name": "Physics" }
+      "subjects": {
+        "name": "Physics"
+      },
+      "partName": "Theory"
     },
     {
       "grades": {
-        "value": 53,
+        "value": 64,
         "weight": 1,
         "date": "2024-09-24T22:00:00.000Z",
         "description": "Energy"
       },
-      "subjects": { "name": "Physics" }
+      "subjects": {
+        "name": "Physics"
+      },
+      "partName": "Lab reports"
     },
     {
       "grades": {
-        "value": 61,
+        "value": 75,
         "weight": 1,
         "date": "2024-09-19T22:00:00.000Z",
         "description": "Statics"
       },
-      "subjects": { "name": "Physics" }
+      "subjects": {
+        "name": "Physics"
+      },
+      "partName": "Lab exam"
+    },
+    {
+      "grades": {
+        "value": 30,
+        "weight": 1,
+        "date": "2024-09-03T22:00:00.000Z",
+        "description": "Pop quiz"
+      },
+      "subjects": {
+        "name": "Economy"
+      }
     }
   ],
   "subjects": [
-    { "name": "Economy", "weight": 1 },
-    { "name": "English", "weight": 1 },
-    { "name": "Maths", "weight": 1 },
-    { "name": "PE", "weight": 0 },
-    { "name": "Physics", "weight": 1 }
+    {
+      "name": "Economy",
+      "weight": 1,
+      "rounding": 1,
+      "parts": [
+        {
+          "name": "Exams",
+          "weight": 40,
+          "rounding": 1
+        },
+        {
+          "name": "Project",
+          "weight": 40
+        },
+        {
+          "name": "Presentation",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "English",
+      "weight": 1
+    },
+    {
+      "name": "Maths",
+      "weight": 1,
+      "rounding": 1,
+      "parts": [
+        {
+          "name": "Exams",
+          "weight": 70,
+          "rounding": 1
+        },
+        {
+          "name": "Homework",
+          "weight": 30
+        }
+      ]
+    },
+    {
+      "name": "PE",
+      "weight": 0
+    },
+    {
+      "name": "Physics",
+      "weight": 1,
+      "rounding": 1,
+      "parts": [
+        {
+          "name": "Theory",
+          "weight": 60,
+          "rounding": 1
+        },
+        {
+          "name": null,
+          "weight": 40,
+          "rounding": 1,
+          "children": [
+            {
+              "name": "Lab reports",
+              "weight": 50
+            },
+            {
+              "name": "Lab exam",
+              "weight": 50
+            }
+          ]
+        }
+      ]
+    }
   ],
   "category": "My School"
 }

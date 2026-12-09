@@ -7,6 +7,9 @@ const withNextIntl = createNextIntlPlugin();
 export default withSerwist(
     withNextIntl({
         reactStrictMode: false,
-        agentRules: false
+        agentRules: false,
+        experimental: {
+            agentUpgrade: false,
+        },
     })
 );
