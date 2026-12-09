@@ -249,8 +249,6 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
     dataState === "loading" ||
     subject === null ||
     subject === undefined ||
-    grades === null ||
-    grades === undefined ||
     average === null ||
     average === undefined ||
     (!isMobile && !isTablet && !isDesktop)
@@ -323,72 +321,76 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
             {subject ? (
               <>
                 <CardBoard>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>
-                        {truncateText(subject.name!, 20).text}
-                      </CardTitle>
-                      <CardDescription>
-                        {t("subject-details.title")}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <DetailRow title={t("generic.id")} value={subject.id} />
-                      <DetailRow
-                        title={t("generic.name")}
-                        value={truncateText(subject.name!, 40).text}
-                      />
-                      <DetailRowBoolean
-                        variant="yes-no"
-                        title={t("filters.passing")}
-                        value={doesGradePass(
-                          average.gradeAverage!,
-                          userPreferences.preferences!
-                        )}
-                      />
-                      <DetailRowBoolean
-                        variant="yes-no"
-                        title={t("grades.academic-relevance-title")}
-                        value={subject.weight === 1}
-                      />
-                      {average.gradeAmount === average.gradeWeightedAmount ? (
-                        <DetailRow
-                          title={t("subjects.grade-count")}
-                          value={round(average.gradeAmount, 5)}
-                        />
-                      ) : (
-                        <>
+                  {!isMobile || !selectedPart ? (
+                    <>
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>
+                            {truncateText(subject.name!, 20).text}
+                          </CardTitle>
+                          <CardDescription>
+                            {t("subject-details.title")}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <DetailRow title={t("generic.id")} value={subject.id} />
                           <DetailRow
-                            title={t("subjects.grade-count")}
-                            value={round(average.gradeAmount, 5)}
+                            title={t("generic.name")}
+                            value={truncateText(subject.name!, 40).text}
                           />
-                          <DetailRow
-                            title={t("subjects.grade-count-weighted")}
-                            value={round(average.gradeWeightedAmount, 5)}
+                          <DetailRowBoolean
+                            variant="yes-no"
+                            title={t("filters.passing")}
+                            value={doesGradePass(
+                              average.gradeAverage!,
+                              userPreferences.preferences!
+                            )}
                           />
-                        </>
-                      )}
+                          <DetailRowBoolean
+                            variant="yes-no"
+                            title={t("grades.academic-relevance-title")}
+                            value={subject.weight === 1}
+                          />
+                          {average.gradeAmount === average.gradeWeightedAmount ? (
+                            <DetailRow
+                              title={t("subjects.grade-count")}
+                              value={round(average.gradeAmount, 5)}
+                            />
+                          ) : (
+                            <>
+                              <DetailRow
+                                title={t("subjects.grade-count")}
+                                value={round(average.gradeAmount, 5)}
+                              />
+                              <DetailRow
+                                title={t("subjects.grade-count-weighted")}
+                                value={round(average.gradeWeightedAmount, 5)}
+                              />
+                            </>
+                          )}
 
-                      {average.gradeSum === average.gradeWeightedSum ? (
-                        <DetailRow
-                          title={t("subjects.grade-sum")}
-                          value={round(average.gradeSum!, 5)}
-                        />
-                      ) : (
-                        <>
-                          <DetailRow
-                            title={t("subjects.grade-sum")}
-                            value={round(average.gradeSum!, 5)}
-                          />
-                          <DetailRow
-                            title={t("subjects.grade-sum-weighted")}
-                            value={round(average.gradeWeightedSum!, 5)}
-                          />
-                        </>
-                      )}
-                    </CardContent>
-                  </Card>
-                  <SubjectPartsBreakdown average={average} />
+                          {average.gradeSum === average.gradeWeightedSum ? (
+                            <DetailRow
+                              title={t("subjects.grade-sum")}
+                              value={round(average.gradeSum!, 5)}
+                            />
+                          ) : (
+                            <>
+                              <DetailRow
+                                title={t("subjects.grade-sum")}
+                                value={round(average.gradeSum!, 5)}
+                              />
+                              <DetailRow
+                                title={t("subjects.grade-sum-weighted")}
+                                value={round(average.gradeWeightedSum!, 5)}
+                              />
+                            </>
+                          )}
+                        </CardContent>
+                      </Card>
+                      <SubjectPartsBreakdown average={average} />
+                    </>
+                  ) : null}
                   <GradesForSubject
                     data={visibleGrades}
                     setData={setGrades}
