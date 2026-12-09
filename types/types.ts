@@ -18,7 +18,7 @@ export type PartAverage = {
 export type Average = {
   subjectId: number,
   gradeAverage: number | Empty,
-  rawGradeAverage?: number | Empty,
+  rawGradeAverage?: number,
   gradeAmount: number,
   gradeWeightedAmount: number,
   gradeSum: number | Empty,
