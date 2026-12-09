@@ -315,7 +315,9 @@
       "max-points-placeholder": "Optional",
       "search": "Teile suchen...",
       "none-found": "Kein Teil gefunden.",
-      "all": "Alle Teile"
+      "all": "Alle Teile",
+      "existing-grades": "{count, plural, =1 {Die bestehende Note wird} other {Die # bestehenden Noten werden}} beim Speichern <part></part> zugeordnet. Du kannst sie danach anderen Teilen zuordnen.",
+      "unnamed": "Teil {number}"
     }
   },
   "actions": {

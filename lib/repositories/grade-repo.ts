@@ -11,7 +11,7 @@ import {
 } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import { getSubjectByName } from "@/lib/services/subject-service";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 export async function getAllGradesFromDb(
   userId: string,
@@ -165,4 +165,24 @@ export async function updateGradeInDb(
     .execute();
 
   return (result[0].value || 0) as number;
+}
+
+export async function assignUnassignedGradesToPartInDb(
+  subjectId: number,
+  partId: number,
+  userId: string
+): Promise<number> {
+  const result = await db
+    .update(grades)
+    .set({ part_fk: partId })
+    .where(
+      and(
+        eq(grades.subject_fk, subjectId),
+        eq(grades.userId, userId),
+        isNull(grades.part_fk)
+      )
+    )
+    .returning({ id: grades.id })
+    .execute();
+  return result.length;
 }

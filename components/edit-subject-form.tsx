@@ -16,12 +16,13 @@ import {
 } from "@/components/ui/form";
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { Subject } from "@/db/schema";
+import { Grade, Subject } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import {
   getPartsBySubject,
   setSubjectParts,
 } from "@/lib/services/subject-part-service";
+import { getGradesBySubject } from "@/lib/services/grade-service";
 import { updateSubject } from "@/lib/services/subject-service";
 import { editSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
@@ -51,6 +52,7 @@ export function EditSubjectForm({
     subject: string;
     showInOverview: boolean;
     parts: SubjectPartFormValue[];
+    assignExistingTo: number;
   };
 
   const FormSchema = z.object({
@@ -64,12 +66,14 @@ export function EditSubjectForm({
       .max(255),
     showInOverview: z.boolean(),
     parts: subjectPartsSchema(t),
+    assignExistingTo: z.number().int().min(0),
   });
 
   const defaultValues: DefaultValues<FormValues> = {
     subject: originalSubject?.name || "",
     showInOverview: originalSubject?.weight === 1,
     parts: [],
+    assignExistingTo: 0,
   };
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -87,7 +91,11 @@ export function EditSubjectForm({
     } as Subject;
     let subjectName: string = catchProblem(await updateSubject(newSubject));
     if (subjectName && originalSubject?.id) {
-      catchProblem(await setSubjectParts(originalSubject.id, data.parts));
+      catchProblem(await setSubjectParts(
+          originalSubject.id,
+          data.parts,
+          data.assignExistingTo
+        ));
     }
 
     form.reset(defaultValues);
@@ -101,12 +109,21 @@ export function EditSubjectForm({
     setOpen(false);
   }
 
+  const [unassignedGradeCount, setUnassignedGradeCount] = useState(0);
+
   useEffect(() => {
     const loadParts = async () => {
       if (!originalSubject?.id) return;
-      const parts = catchProblem(await getPartsBySubject(originalSubject.id));
-      if (!parts) return;
-      form.setValue("parts", partsToFormValues(parts));
+      const [parts, grades] = await Promise.all([
+        getPartsBySubject(originalSubject.id),
+        getGradesBySubject(originalSubject.id),
+      ]);
+      const loadedGrades: Grade[] = catchProblem(grades) ?? [];
+      if (loadedGrades.every((grade) => grade.part_fk === null))
+        setUnassignedGradeCount(loadedGrades.length);
+      const loadedParts = catchProblem(parts);
+      if (!loadedParts) return;
+      form.setValue("parts", partsToFormValues(loadedParts));
     };
     void loadParts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,7 +181,11 @@ export function EditSubjectForm({
           )}
         />
 
-        <SubjectPartsField control={form.control} setValue={form.setValue} />
+        <SubjectPartsField
+          control={form.control}
+          setValue={form.setValue}
+          unassignedGradeCount={unassignedGradeCount}
+        />
 
         <Button
           data-umami-event="Edit Subject"

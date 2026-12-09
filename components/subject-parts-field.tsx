@@ -1,6 +1,13 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   FormControl,
   FormDescription,
   FormField,
@@ -11,9 +18,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { SubjectPart } from "@/db/schema";
-import { cn, round } from "@/lib/utils";
+import { cn, round, truncateText } from "@/lib/utils";
 import {
   CalculatorIcon,
+  ChevronDown,
+  Info,
   Layers,
   Plus,
   RotateCcw,
@@ -181,12 +190,22 @@ function WeightTotal({
 export function SubjectPartsField({
   control,
   setValue,
+  unassignedGradeCount = 0,
 }: Readonly<{
   control: any;
   setValue: (name: any, value: any, options?: any) => void;
+  unassignedGradeCount?: number;
 }>) {
   const t = useTranslations();
   const { fields, append, remove } = useFieldArray({ control, name: "parts" });
+  const watchedAssignTo: number | undefined = useWatch({
+    control,
+    name: "assignExistingTo",
+  });
+  const assignTo =
+    watchedAssignTo !== undefined && watchedAssignTo < fields.length
+      ? watchedAssignTo
+      : 0;
   const watchedParts: SubjectPartFormValue[] | undefined = useWatch({
     control,
     name: "parts",
@@ -210,6 +229,17 @@ export function SubjectPartsField({
     setLastTotal(currentTotal);
   const total = currentTotal ?? lastTotal;
   const hasManual = parts.some((part) => !part?.auto);
+
+  const partLabel = (index: number) =>
+    parts[index]?.name.trim() ||
+    t("subjects.parts.unnamed", { number: index + 1 });
+
+  const removePart = (index: number) => {
+    remove(index);
+    if (unassignedGradeCount === 0) return;
+    if (index < assignTo) setValue("assignExistingTo", assignTo - 1);
+    else if (index === assignTo) setValue("assignExistingTo", 0);
+  };
 
   const addPart = () =>
     append(
@@ -331,7 +361,7 @@ export function SubjectPartsField({
                     className="shrink-0"
                     title={t("subjects.parts.remove")}
                     aria-label={t("subjects.parts.remove")}
-                    onClick={() => remove(index)}
+                    onClick={() => removePart(index)}
                   >
                     <Trash className="size-4 text-muted-foreground" />
                   </Button>
@@ -405,6 +435,47 @@ export function SubjectPartsField({
                 )
               }
             />
+          )}
+
+          {fields.length > 0 && unassignedGradeCount > 0 && (
+            <div className="flex flex-row items-start gap-2 text-sm text-muted-foreground">
+              <Info className="size-4 mt-0.5 shrink-0" />
+              <p>
+                {t.rich("subjects.parts.existing-grades", {
+                  count: unassignedGradeCount,
+                  part: () => (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          className="inline-flex max-w-48 items-baseline gap-0.5 align-bottom font-medium text-foreground underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                        >
+                          <span className="truncate">{partLabel(assignTo)}</span>
+                          <ChevronDown className="size-3.5 shrink-0 self-center" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start">
+                        <DropdownMenuRadioGroup
+                          value={String(assignTo)}
+                          onValueChange={(value) =>
+                            setValue("assignExistingTo", Number(value))
+                          }
+                        >
+                          {fields.map((item, index) => (
+                            <DropdownMenuRadioItem
+                              key={item.id}
+                              value={String(index)}
+                            >
+                              {truncateText(partLabel(index), 30).text}
+                            </DropdownMenuRadioItem>
+                          ))}
+                        </DropdownMenuRadioGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ),
+                })}
+              </p>
+            </div>
           )}
 
           <Button

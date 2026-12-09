@@ -117,7 +117,9 @@
       "max-points-placeholder": "Optional",
       "search": "Search parts...",
       "none-found": "No part found.",
-      "all": "All parts"
+      "all": "All parts",
+      "existing-grades": "{count, plural, =1 {The existing grade} other {The # existing grades}} will be assigned to <part></part> when you save. You can move them to other parts afterwards.",
+      "unnamed": "Part {number}"
     }
   },
   "preferences": {

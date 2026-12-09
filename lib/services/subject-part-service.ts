@@ -9,6 +9,10 @@ import {
   getPartsBySubjectsFromDb,
   updatePartInDb,
 } from "@/lib/repositories/subject-part-repo";
+import {
+  assignUnassignedGradesToPartInDb,
+  getGradesBySubjectFromDb,
+} from "@/lib/repositories/grade-repo";
 import { getSubjectByIdFromDb } from "@/lib/repositories/subject-repo";
 import { getUserId } from "@/lib/services/service-util";
 
@@ -55,7 +59,8 @@ export async function getPartsBySubjects(
 
 export async function setSubjectParts(
   subjectId: number,
-  parts: SubjectPartInput[]
+  parts: SubjectPartInput[],
+  assignExistingTo = 0
 ): Promise<SubjectPart[] | Problem> {
   try {
     const userId = await getUserId();
@@ -67,7 +72,11 @@ export async function setSubjectParts(
     }
 
     const cleaned = parts
-      .map((part) => ({ ...part, name: part.name.trim() }))
+      .map((part, inputIndex) => ({
+        ...part,
+        name: part.name.trim(),
+        inputIndex,
+      }))
       .filter((part) => part.name.length > 0);
     const names = cleaned.map((part) => part.name.toLowerCase());
     if (new Set(names).size !== names.length) {
@@ -91,6 +100,11 @@ export async function setSubjectParts(
     }
 
     const existing = await getPartsBySubjectFromDb(subjectId, userId);
+    const subjectGrades = await getGradesBySubjectFromDb(subjectId, userId);
+    const shouldAssignExisting =
+      cleaned.length > 0 &&
+      subjectGrades.length > 0 &&
+      subjectGrades.every((grade) => grade.part_fk === null);
     const existingIds = new Set(existing.map((part) => part.id));
     const keptIds = new Set(
       cleaned.filter((part) => part.id).map((part) => part.id!)
@@ -125,7 +139,28 @@ export async function setSubjectParts(
       })
     );
 
-    return await getPartsBySubjectFromDb(subjectId, userId);
+    const saved = await getPartsBySubjectFromDb(subjectId, userId);
+    if (shouldAssignExisting && saved.length > 0) {
+      const targetOrder = cleaned.findIndex(
+        (part) => part.inputIndex === assignExistingTo
+      );
+      const target =
+        saved.find((part) => part.sort_order === targetOrder) ?? saved[0];
+      const assigned = await assignUnassignedGradesToPartInDb(
+        subjectId,
+        target.id,
+        userId
+      );
+      logger.info(
+        "Assigned " +
+          assigned +
+          " existing grades to part=" +
+          target.id +
+          " for user=" +
+          userId
+      );
+    }
+    return saved;
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
