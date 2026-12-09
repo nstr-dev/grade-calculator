@@ -22,10 +22,67 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn, round, truncateText } from "@/lib/utils";
-import { Average } from "@/types/types";
+import { flattenPartAverages } from "@/lib/services/notAsyncLogic";
+import { Average, PartAverage } from "@/types/types";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+
+function PartBreakdownRow({
+  part,
+  nested = false,
+}: Readonly<{ part: PartAverage; nested?: boolean }>) {
+  const t = useTranslations();
+  const hasAverage = part.average !== null && part.average !== undefined;
+  const wasRounded =
+    hasAverage &&
+    part.rawAverage !== null &&
+    part.rawAverage !== undefined &&
+    Math.abs(part.rawAverage - part.average!) > 1e-9;
+  return (
+    <>
+      <div
+        className={cn(
+          "flex flex-row justify-between items-center w-full py-2 border-b gap-2",
+          nested && "pl-4"
+        )}
+      >
+        <div className="flex flex-col">
+          <span className={cn("text-sm", !nested && "font-medium")}>
+            {truncateText(part.name, 30).text}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {t("subjects.parts.weight-info", {
+              weight: round(part.weight, 2),
+              share: round(part.effectiveWeight * 100, 1),
+            })}
+            {" · "}
+            {part.gradeAmount} {t("grades.grades", { count: part.gradeAmount })}
+          </span>
+        </div>
+        {hasAverage ? (
+          <div className="flex flex-col items-end">
+            <ColoredGrade grade={part.average!} />
+            {wasRounded && (
+              <span className="text-xs text-muted-foreground">
+                {t("subjects.parts.rounded-from", {
+                  raw: round(part.rawAverage!, 3),
+                })}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="text-sm text-muted-foreground">
+            {t("subjects.parts.no-grades")}
+          </span>
+        )}
+      </div>
+      {part.children?.map((child) => (
+        <PartBreakdownRow key={child.partId} part={child} nested />
+      ))}
+    </>
+  );
+}
 
 export function SubjectPartsBreakdown({
   average,
@@ -33,6 +90,12 @@ export function SubjectPartsBreakdown({
   const t = useTranslations();
   const parts = average.partAverages;
   if (!parts || parts.length === 0) return null;
+  const finalRounded =
+    average.gradeAverage !== null &&
+    average.gradeAverage !== undefined &&
+    average.rawGradeAverage !== null &&
+    average.rawGradeAverage !== undefined &&
+    Math.abs(average.rawGradeAverage - average.gradeAverage) > 1e-9;
 
   return (
     <Card>
@@ -42,33 +105,16 @@ export function SubjectPartsBreakdown({
       </CardHeader>
       <CardContent>
         {parts.map((part) => (
-          <div
-            key={part.partId}
-            className="flex flex-row justify-between items-center w-full py-2 border-b gap-2"
-          >
-            <div className="flex flex-col">
-              <span className="text-sm font-medium">
-                {truncateText(part.name, 30).text}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {t("subjects.parts.weight-info", {
-                  weight: round(part.weight, 2),
-                  share: round(part.effectiveWeight * 100, 1),
-                })}
-                {" · "}
-                {part.gradeAmount}{" "}
-                {t("grades.grades", { count: part.gradeAmount })}
-              </span>
-            </div>
-            {part.average !== null && part.average !== undefined ? (
-              <ColoredGrade grade={part.average} />
-            ) : (
-              <span className="text-sm text-muted-foreground">
-                {t("subjects.parts.no-grades")}
-              </span>
-            )}
-          </div>
+          <PartBreakdownRow key={part.partId} part={part} />
         ))}
+        {finalRounded && (
+          <p className="text-xs text-muted-foreground pt-2">
+            {t("subjects.parts.final-rounded", {
+              raw: round(average.rawGradeAverage!, 3),
+              rounded: average.gradeAverage!,
+            })}
+          </p>
+        )}
         {!!average.unassignedGradeAmount && (
           <p className="text-xs text-muted-foreground pt-2">
             {t("subjects.parts.unassigned", {
@@ -92,8 +138,8 @@ export function SubjectPartTabs({
 }>) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
-  const parts = average.partAverages;
-  if (!parts || parts.length === 0) return null;
+  const parts = flattenPartAverages(average.partAverages);
+  if (parts.length === 0) return null;
 
   const tabs = [
     { id: undefined, name: t("subjects.parts.all") },

@@ -13,6 +13,11 @@ export function round(value: number, precision: number) {
   return Math.round(value * multiplier) / multiplier;
 }
 
+export function roundToStep(value: number, step?: number | null) {
+  if (!step || step <= 0) return value;
+  return round(Math.round(value / step + 1e-9) * step, 6);
+}
+
 export function truncateText(text: string, maxLength: number) {
   try {
     if (text.length > maxLength) {

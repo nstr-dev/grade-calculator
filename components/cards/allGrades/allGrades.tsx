@@ -124,7 +124,12 @@ export function AllGrades({
           ) : (
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
               <DataTable
-                columns={columns(refresh, setOriginalGrade, colTranslations)}
+                columns={columns(
+                  refresh,
+                  setOriginalGrade,
+                  colTranslations,
+                  true
+                )}
                 data={getGradesForStatus(selectedStatus)}
                 selectedStatus={selectedStatus}
                 setSelectedStatus={setSelectedStatus}

@@ -316,8 +316,35 @@
       "search": "Teile suchen...",
       "none-found": "Kein Teil gefunden.",
       "all": "Alle Teile",
-      "existing-grades": "{count, plural, =1 {Die bestehende Note wird} other {Die # bestehenden Noten werden}} beim Speichern <part></part> zugeordnet. Du kannst sie danach anderen Teilen zuordnen.",
-      "unnamed": "Teil {number}"
+      "existing-grades": "{count, plural, =1 {# Note ohne Teil wird} other {# Noten ohne Teil werden}} beim Speichern <part></part> zugeordnet. Du kannst sie danach anderen Teilen zuordnen.",
+      "unnamed": "Teil {number}",
+      "add-sub": "Unterteil hinzufügen",
+      "rounded-from": "gerundet von {raw}",
+      "final-rounded": "Schlussnote {rounded} (gerundet von {raw})",
+      "move-grades": "{count, plural, =1 {Die Note dieses Teils wird} other {Die # Noten dieses Teils werden}} beim Speichern <part></part> zugeordnet.",
+      "group-name-placeholder": "{name} (Name optional)",
+      "group": "Gruppe"
+    },
+    "rounding": {
+      "label": "Rundung",
+      "none": "Keine Rundung",
+      "step": "Auf {step} runden",
+      "subject-title": "Schlussnote runden",
+      "subject-description": "Rundet die Schlussnote des Fachs auf einen Schritt, z. B. 0.5. Teile können vor dem Zusammenrechnen einzeln gerundet werden."
+    },
+    "calculation": {
+      "title": "Berechnung",
+      "description": "Wie sich dein Durchschnitt genau zusammensetzt, Schritt für Schritt",
+      "final": "Schlussnote",
+      "weight-of": "{weight} % von {parent}",
+      "overall": "zählt insgesamt {share} %",
+      "not-counted": "keine Noten",
+      "rescaled": "Teile ohne Noten zählen nicht. Die übrigen werden auf 100 % hochgerechnet.",
+      "unchanged": "(unverändert)",
+      "no-grades": "Noch keine Noten, darum zählt dieser Teil noch nicht.",
+      "passing": "Bestanden",
+      "failing": "Nicht bestanden",
+      "final-parent": "der Schlussnote"
     }
   },
   "actions": {

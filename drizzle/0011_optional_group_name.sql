@@ -1,0 +1,1 @@
+ALTER TABLE "subject_parts" ALTER COLUMN "name" DROP NOT NULL;

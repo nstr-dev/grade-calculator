@@ -4,6 +4,7 @@ import { CardSkeleton } from "@/components/cards/card-skeleton";
 import { GradeOverviewForSubject } from "@/components/cards/grade-overview";
 import { GradesForSubject } from "@/components/cards/gradesForSubject/gradesForSubject";
 import { RequiredGradesForSubject } from "@/components/cards/required-grades";
+import { SubjectCalculation } from "@/components/cards/subject-calculation";
 import {
   SubjectPartTabs,
   SubjectPartsBreakdown,
@@ -34,7 +35,10 @@ import {
   getGradeAverageBySubject,
   getGradesBySubjectWithSubject,
 } from "@/lib/services/grade-service";
-import { doesGradePass } from "@/lib/services/notAsyncLogic";
+import {
+  doesGradePass,
+  flattenPartAverages,
+} from "@/lib/services/notAsyncLogic";
 import { getSubjectById } from "@/lib/services/subject-service";
 import { round, truncateText } from "@/lib/utils";
 import { Average } from "@/types/types";
@@ -67,7 +71,8 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
   const userPreferences = usePreferences();
   const t = useTranslations();
   const partParam = Number(useSearchParams().get("part"));
-  const selectedPart = average?.partAverages?.find(
+  const leafPartAverages = flattenPartAverages(average?.partAverages);
+  const selectedPart = leafPartAverages.find(
     (part) => part.partId === partParam
   );
   const visibleGrades = selectedPart
@@ -264,20 +269,31 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
         <CardBoard row className="hidden xl:flex">
           <CardBoard>
             <CardSkeleton variant="small" />
+            <CardSkeleton variant="medium" />
+          </CardBoard>
+          <CardBoard>
+            <CardSkeleton variant="medium" />
+            <CardSkeleton variant="medium" />
+          </CardBoard>
+          <CardBoard>
             <CardSkeleton variant="small" />
-            <CardSkeleton variant="medium" />
-          </CardBoard>
-          <CardBoard>
-            <CardSkeleton variant="medium" />
-            <CardSkeleton variant="medium" />
-          </CardBoard>
-          <CardBoard>
             <CardSkeleton variant="large" />
-            <CardSkeleton variant="medium" />
           </CardBoard>
         </CardBoard>
       </>
     );
+  const gradesCard = subject && (
+    <GradesForSubject
+      data={visibleGrades}
+      setData={setGrades}
+      refresh={fetchData}
+      subject={subject}
+      partNames={Object.fromEntries(
+        leafPartAverages.map((part) => [part.partId, part.name])
+      )}
+    />
+  );
+
   if (session.status === "authenticated")
     return (
       dataState === "loaded" && (
@@ -391,35 +407,31 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                       <SubjectPartsBreakdown average={average} />
                     </>
                   ) : null}
-                  <GradesForSubject
+                  {!isDesktop && gradesCard}
+                </CardBoard>
+                <CardBoard>
+                  <GradeOverviewForSubject
                     data={visibleGrades}
-                    setData={setGrades}
-                    refresh={fetchData}
+                    averageData={
+                      selectedPart
+                        ? { ...average, gradeAverage: selectedPart.average }
+                        : average
+                    }
+                  />
+                  <SubjectCalculation
+                    average={average}
+                    grades={grades}
                     subject={subject}
-                    partNames={Object.fromEntries(
-                      (average.partAverages ?? []).map((part) => [
-                        part.partId,
-                        part.name,
-                      ])
-                    )}
+                    selectedPartId={selectedPart?.partId}
                   />
                 </CardBoard>
-                {average && (
-                  <>
-                    <GradeOverviewForSubject
-                      data={visibleGrades}
-                      averageData={
-                        selectedPart
-                          ? { ...average, gradeAverage: selectedPart.average }
-                          : average
-                      }
-                    />
-                    <RequiredGradesForSubject
-                      subject={subject}
-                      averageData={average}
-                    />
-                  </>
-                )}
+                <CardBoard>
+                  <RequiredGradesForSubject
+                    subject={subject}
+                    averageData={average}
+                  />
+                  {isDesktop && gradesCard}
+                </CardBoard>
               </>
             ) : (
               <div>{t("errors.subject-not-found")}</div>

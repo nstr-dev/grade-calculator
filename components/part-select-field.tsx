@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/form";
 import { SubjectPart } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
+import { leafPartLabel, leafParts } from "@/lib/services/notAsyncLogic";
 import { getPartsBySubject } from "@/lib/services/subject-part-service";
 import { cn, round } from "@/lib/utils";
 import { CalculatorIcon } from "lucide-react";
@@ -60,7 +61,9 @@ export function PartSelectField({
       if (cancelled) return;
       setParts(loaded);
       onPartsLoaded(loaded);
-      if (loaded.length === 1 && !currentPart) selectPart(loaded[0]);
+      const loadedLeaves = leafParts(loaded);
+      if (loadedLeaves.length === 1 && !currentPart)
+        selectPart(loadedLeaves[0]);
     };
     void load();
     return () => {
@@ -70,6 +73,8 @@ export function PartSelectField({
   }, [effectiveSubjectId]);
 
   if (parts.length === 0) return null;
+  const parentById = new Map(parts.map((part) => [part.id, part]));
+  const leaves = leafParts(parts);
 
   return (
     <FormField
@@ -83,7 +88,15 @@ export function PartSelectField({
           </FormLabel>
           <FormControl>
             <div className="flex flex-row flex-wrap gap-2" role="radiogroup">
-              {parts.map((part) => (
+              {leaves.map((part) => {
+                const parent = part.parent_fk
+                  ? parentById.get(part.parent_fk)
+                  : undefined;
+                const label = leafPartLabel(part, parts);
+                const weight = parent
+                  ? (parent.weight * part.weight) / 100
+                  : part.weight;
+                return (
                 <Button
                   key={part.id}
                   type="button"
@@ -91,20 +104,21 @@ export function PartSelectField({
                   aria-checked={field.value === part.id}
                   variant={field.value === part.id ? "default" : "outline"}
                   className={cn("grow min-w-0 max-w-full")}
-                  title={part.name}
+                  title={label}
                   onClick={() => selectPart(part)}
                 >
                   {part.use_points && (
                     <CalculatorIcon className="size-4 mr-1 shrink-0 opacity-70" />
                   )}
                   <span className="flex min-w-0 items-baseline leading-tight">
-                    <span className="truncate">{part.name}</span>
+                    <span className="truncate">{label}</span>
                     <span className="ml-1 shrink-0 text-xs opacity-70">
-                      {round(part.weight, 2)}%
+                      {round(weight, 2)}%
                     </span>
                   </span>
                 </Button>
-              ))}
+                );
+              })}
             </div>
           </FormControl>
           <FormMessage />

@@ -118,8 +118,35 @@
       "search": "Search parts...",
       "none-found": "No part found.",
       "all": "All parts",
-      "existing-grades": "{count, plural, =1 {The existing grade} other {The # existing grades}} will be assigned to <part></part> when you save. You can move them to other parts afterwards.",
-      "unnamed": "Part {number}"
+      "existing-grades": "{count, plural, =1 {# grade without a part} other {# grades without a part}} will be assigned to <part></part> when you save. You can move them to other parts afterwards.",
+      "unnamed": "Part {number}",
+      "add-sub": "Add sub-part",
+      "rounded-from": "rounded from {raw}",
+      "final-rounded": "Final grade {rounded} (rounded from {raw})",
+      "move-grades": "{count, plural, =1 {The grade of this part} other {The # grades of this part}} will be moved to <part></part> when you save.",
+      "group-name-placeholder": "{name} (name optional)",
+      "group": "Group"
+    },
+    "rounding": {
+      "label": "Rounding",
+      "none": "No rounding",
+      "step": "Round to {step}",
+      "subject-title": "Round final grade",
+      "subject-description": "Round the subject's final grade to a step, e.g. 0.5. Parts can be rounded on their own before they are combined."
+    },
+    "calculation": {
+      "title": "Calculation",
+      "description": "Exactly how your average comes together, step by step",
+      "final": "Final grade",
+      "weight-of": "{weight}% of {parent}",
+      "overall": "counts {share}% overall",
+      "not-counted": "no grades",
+      "rescaled": "Parts without grades aren't counted. The others are scaled up to 100%.",
+      "unchanged": "(unchanged)",
+      "no-grades": "No grades yet, so this part isn't counted.",
+      "passing": "Passing",
+      "failing": "Failing",
+      "final-parent": "the final grade"
     }
   },
   "preferences": {

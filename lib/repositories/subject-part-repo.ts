@@ -62,7 +62,14 @@ export async function addPartToDb(newPart: NewSubjectPart): Promise<number> {
 export async function updatePartInDb(
   part: Pick<
     SubjectPart,
-    "id" | "name" | "weight" | "sort_order" | "use_points" | "max_points"
+    | "id"
+    | "name"
+    | "weight"
+    | "sort_order"
+    | "use_points"
+    | "max_points"
+    | "rounding"
+    | "parent_fk"
   >,
   userId: string
 ): Promise<number> {
@@ -74,6 +81,8 @@ export async function updatePartInDb(
       sort_order: part.sort_order,
       use_points: part.use_points,
       max_points: part.max_points,
+      rounding: part.rounding,
+      parent_fk: part.parent_fk,
     })
     .where(and(eq(subjectParts.id, part.id), eq(subjectParts.userId, userId)))
     .returning()

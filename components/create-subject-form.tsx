@@ -25,6 +25,7 @@ import { addSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import { SubjectRoundingField } from "@/components/rounding-select";
 import {
   SubjectPartFormValue,
   SubjectPartsField,
@@ -47,6 +48,7 @@ export function CreateSubjectForm({
   type FormValues = {
     subject: string;
     showInOverview: boolean;
+    rounding: number | null;
     parts: SubjectPartFormValue[];
   };
 
@@ -60,12 +62,14 @@ export function CreateSubjectForm({
       .min(1, { message: t("errors.required") })
       .max(255),
     showInOverview: z.boolean().default(true),
+    rounding: z.number().positive().nullable().default(null),
     parts: subjectPartsSchema(t).default([]),
   });
 
   const defaultValues: DefaultValues<FormValues> = {
     subject: "",
     showInOverview: true,
+    rounding: null,
     parts: [],
   };
 
@@ -84,7 +88,12 @@ export function CreateSubjectForm({
     const weight = data.showInOverview ? 1 : 0;
     try {
       let insertedId: number | undefined = catchProblem(
-        await quickCreateSubject(subject, weight, categoryState.category?.id),
+        await quickCreateSubject(
+          subject,
+          weight,
+          categoryState.category?.id,
+          data.rounding
+        ),
         true
       );
 
@@ -157,6 +166,8 @@ export function CreateSubjectForm({
             </FormItem>
           )}
         />
+
+        <SubjectRoundingField control={form.control} />
 
         <SubjectPartsField control={form.control} setValue={form.setValue} />
 

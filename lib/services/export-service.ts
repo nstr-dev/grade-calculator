@@ -30,15 +30,18 @@ import {
   getPartsBySubject,
   getPartsBySubjects,
   setSubjectParts,
+  SubjectPartInput,
 } from "@/lib/services/subject-part-service";
 
 import zlib from "zlib";
 
 export type ExportablePart = {
-  name: string;
+  name: string | null;
   weight: number;
   usePoints?: boolean;
   maxPoints?: number | null;
+  rounding?: number | null;
+  children?: ExportablePart[];
 };
 
 export type ExportableData = {
@@ -98,18 +101,28 @@ export async function prepareDataForExport(
 
   const strippedSubjects: ExportableData["subjects"] = subjects.map(
     (subject) => {
-      const subjectParts = parts
-        .filter((part) => part.subject_fk === subject.id)
-        .map((part) => ({
+      const ownParts = parts.filter((part) => part.subject_fk === subject.id);
+      const toExportable = (part: SubjectPart): ExportablePart => {
+        const children = ownParts.filter((child) => child.parent_fk === part.id);
+        return {
           name: part.name,
           weight: part.weight,
           ...(part.use_points
             ? { usePoints: true, maxPoints: part.max_points }
             : {}),
-        }));
+          ...(part.rounding ? { rounding: part.rounding } : {}),
+          ...(children.length > 0
+            ? { children: children.map(toExportable) }
+            : {}),
+        };
+      };
+      const subjectParts = ownParts
+        .filter((part) => part.parent_fk === null)
+        .map(toExportable);
       return {
         name: subject.name,
         weight: subject.weight,
+        ...(subject.rounding ? { rounding: subject.rounding } : {}),
         ...(subjectParts.length > 0 ? { parts: subjectParts } : {}),
       };
     }
@@ -149,7 +162,12 @@ export async function importData(
 ) {
   if (data.preferences) savePreferences(data.preferences);
   const nonUniqueSubjectsFromSubjects = data.subjects.map((subject) => {
-    return { name: subject.name, weight: subject.weight, parts: subject.parts };
+    return {
+      name: subject.name,
+      weight: subject.weight,
+      rounding: subject.rounding,
+      parts: subject.parts,
+    };
   });
   const nonUniqueSubjects = [...nonUniqueSubjectsFromSubjects];
   const uniqueSubjects = [...new Set(nonUniqueSubjects)];
@@ -158,6 +176,7 @@ export async function importData(
       const subject = {
         name: iteratingSubject.name,
         weight: iteratingSubject.weight,
+        rounding: iteratingSubject.rounding ?? null,
         category_fk: categoryId,
       };
       const id: number | undefined = purge
@@ -184,6 +203,83 @@ export async function importData(
   return results;
 }
 
+function toPartInput(part: ExportablePart): SubjectPartInput {
+  return {
+    name: part.name,
+    weight: part.weight,
+    usePoints: part.usePoints,
+    maxPoints: part.maxPoints,
+    rounding: part.rounding,
+  };
+}
+
+function existingToInputs(existing: SubjectPart[]): SubjectPartInput[] {
+  const toInput = (part: SubjectPart): SubjectPartInput => ({
+    id: part.id,
+    name: part.name,
+    weight: part.weight,
+    usePoints: part.use_points,
+    maxPoints: part.max_points,
+    rounding: part.rounding,
+  });
+  return existing
+    .filter((part) => part.parent_fk === null)
+    .map((part) => ({
+      ...toInput(part),
+      children: existing
+        .filter((child) => child.parent_fk === part.id)
+        .map(toInput),
+    }));
+}
+
+function mergeParts(
+  current: SubjectPartInput[],
+  imported: ExportablePart[]
+): boolean {
+  const lower = (name: string | null | undefined) => name?.toLowerCase() ?? "";
+  const known = new Set(
+    current
+      .flatMap((part) => [part, ...(part.children ?? [])])
+      .map((part) => lower(part.name))
+      .filter(Boolean)
+  );
+  let changed = false;
+  for (const part of imported) {
+    const children = part.children ?? [];
+    const match = current.find((entry) =>
+      part.name
+        ? lower(entry.name) === lower(part.name)
+        : !entry.name &&
+          (entry.children ?? []).some((child) =>
+            children.some((other) => lower(other.name) === lower(child.name))
+          )
+    );
+    const missingChildren = children.filter(
+      (child) => child.name && !known.has(lower(child.name))
+    );
+    missingChildren.forEach((child) => known.add(lower(child.name)));
+    if (match) {
+      if (missingChildren.length > 0 && (match.children ?? []).length > 0) {
+        match.children = [
+          ...(match.children ?? []),
+          ...missingChildren.map(toPartInput),
+        ];
+        changed = true;
+      }
+      continue;
+    }
+    if (part.name && known.has(lower(part.name))) continue;
+    if (part.name) known.add(lower(part.name));
+    if (children.length > 0 && missingChildren.length === 0) continue;
+    current.push({
+      ...toPartInput(part),
+      children: missingChildren.map(toPartInput),
+    });
+    changed = true;
+  }
+  return changed;
+}
+
 async function importSubjectParts(
   subjectId: number | undefined,
   parts: ExportablePart[] | undefined
@@ -193,23 +289,15 @@ async function importSubjectParts(
     catchProblem(await getPartsBySubject(subjectId)) ?? [];
   let result = existing;
   if (parts && parts.length > 0) {
-    const known = new Set(existing.map((part) => part.name.toLowerCase()));
-    const missing = parts.filter((part) => !known.has(part.name.toLowerCase()));
-    if (missing.length > 0) {
+    const inputs = existingToInputs(existing);
+    if (mergeParts(inputs, parts)) {
       result =
-        catchProblem(
-          await setSubjectParts(subjectId, [
-            ...existing.map((part) => ({
-              id: part.id,
-              name: part.name,
-              weight: part.weight,
-              usePoints: part.use_points,
-              maxPoints: part.max_points,
-            })),
-            ...missing,
-          ])
-        ) ?? existing;
+        catchProblem(await setSubjectParts(subjectId, inputs)) ?? existing;
     }
   }
-  return new Map(result.map((part) => [part.name.toLowerCase(), part.id]));
+  return new Map(
+    result
+      .filter((part) => part.name)
+      .map((part) => [part.name!.toLowerCase(), part.id])
+  );
 }

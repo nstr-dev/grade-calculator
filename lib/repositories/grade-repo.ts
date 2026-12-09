@@ -11,7 +11,7 @@ import {
 } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import { getSubjectByName } from "@/lib/services/subject-service";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, notInArray, or } from "drizzle-orm";
 
 export async function getAllGradesFromDb(
   userId: string,
@@ -167,8 +167,9 @@ export async function updateGradeInDb(
   return (result[0].value || 0) as number;
 }
 
-export async function assignUnassignedGradesToPartInDb(
+export async function assignGradesOutsidePartsToPartInDb(
   subjectId: number,
+  leafPartIds: number[],
   partId: number,
   userId: string
 ): Promise<number> {
@@ -179,9 +180,23 @@ export async function assignUnassignedGradesToPartInDb(
       and(
         eq(grades.subject_fk, subjectId),
         eq(grades.userId, userId),
-        isNull(grades.part_fk)
+        or(isNull(grades.part_fk), notInArray(grades.part_fk, leafPartIds))
       )
     )
+    .returning({ id: grades.id })
+    .execute();
+  return result.length;
+}
+
+export async function moveGradesBetweenPartsInDb(
+  fromPartId: number,
+  toPartId: number,
+  userId: string
+): Promise<number> {
+  const result = await db
+    .update(grades)
+    .set({ part_fk: toPartId })
+    .where(and(eq(grades.part_fk, fromPartId), eq(grades.userId, userId)))
     .returning({ id: grades.id })
     .execute();
   return result.length;

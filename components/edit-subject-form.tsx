@@ -28,6 +28,7 @@ import { editSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
+import { SubjectRoundingField } from "@/components/rounding-select";
 import {
   SubjectPartFormValue,
   SubjectPartsField,
@@ -51,6 +52,7 @@ export function EditSubjectForm({
   type FormValues = {
     subject: string;
     showInOverview: boolean;
+    rounding: number | null;
     parts: SubjectPartFormValue[];
     assignExistingTo: number;
   };
@@ -65,6 +67,7 @@ export function EditSubjectForm({
       .min(1, { message: t("errors.required") })
       .max(255),
     showInOverview: z.boolean(),
+    rounding: z.number().positive().nullable(),
     parts: subjectPartsSchema(t),
     assignExistingTo: z.number().int().min(0),
   });
@@ -72,6 +75,7 @@ export function EditSubjectForm({
   const defaultValues: DefaultValues<FormValues> = {
     subject: originalSubject?.name || "",
     showInOverview: originalSubject?.weight === 1,
+    rounding: originalSubject?.rounding ?? null,
     parts: [],
     assignExistingTo: 0,
   };
@@ -88,6 +92,7 @@ export function EditSubjectForm({
       ...originalSubject,
       name: data.subject,
       weight,
+      rounding: data.rounding,
     } as Subject;
     let subjectName: string = catchProblem(await updateSubject(newSubject));
     if (subjectName && originalSubject?.id) {
@@ -110,6 +115,9 @@ export function EditSubjectForm({
   }
 
   const [unassignedGradeCount, setUnassignedGradeCount] = useState(0);
+  const [gradeCountByPart, setGradeCountByPart] = useState<
+    Record<number, number>
+  >({});
 
   useEffect(() => {
     const loadParts = async () => {
@@ -119,8 +127,15 @@ export function EditSubjectForm({
         getGradesBySubject(originalSubject.id),
       ]);
       const loadedGrades: Grade[] = catchProblem(grades) ?? [];
-      if (loadedGrades.every((grade) => grade.part_fk === null))
-        setUnassignedGradeCount(loadedGrades.length);
+      setUnassignedGradeCount(
+        loadedGrades.filter((grade) => grade.part_fk === null).length
+      );
+      const counts: Record<number, number> = {};
+      for (const grade of loadedGrades) {
+        if (grade.part_fk !== null)
+          counts[grade.part_fk] = (counts[grade.part_fk] ?? 0) + 1;
+      }
+      setGradeCountByPart(counts);
       const loadedParts = catchProblem(parts);
       if (!loadedParts) return;
       form.setValue("parts", partsToFormValues(loadedParts));
@@ -181,10 +196,13 @@ export function EditSubjectForm({
           )}
         />
 
+        <SubjectRoundingField control={form.control} />
+
         <SubjectPartsField
           control={form.control}
           setValue={form.setValue}
           unassignedGradeCount={unassignedGradeCount}
+          gradeCountByPart={gradeCountByPart}
         />
 
         <Button

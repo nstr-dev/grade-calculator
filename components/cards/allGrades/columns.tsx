@@ -23,12 +23,14 @@ import { deleteGradeToast } from "@/lib/toasts";
 import { getSortedColumnIcon, truncateText } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { Edit, MoreHorizontal, Trash } from "lucide-react";
+import Link from "next/link";
 import { isMobile } from "react-device-detect";
 
 export function columns(
   refresh: Function,
   setGradeToEdit: Function,
-  translations: any
+  translations: any,
+  linkSubject = false
 ): ColumnDef<GradeWithSubject>[] {
   return [
     {
@@ -56,6 +58,21 @@ export function columns(
             {truncateText(partName, maxLength).text}
           </p>
         );
+
+        if (linkSubject) {
+          return (
+            <Link
+              href={`/subject/${row.original.subjects.id}`}
+              title={truncated ? subject : undefined}
+              className="group block ml-2 max-w-40 text-left text-wrap break-words"
+            >
+              <span className="underline-offset-4 group-hover:underline">
+                {truncatedSubject}
+              </span>
+              {part}
+            </Link>
+          );
+        }
 
         if (truncated) {
           return (

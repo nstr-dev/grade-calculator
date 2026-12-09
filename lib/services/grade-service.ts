@@ -148,7 +148,8 @@ export async function getGradeAverageWithSubjectBySubject(
     const parts = await getSubjectPartsForAverage(resolvedSubject?.id, userId);
     const result = computeSubjectAverage(
       grades.map((grade) => grade.grades),
-      parts
+      parts,
+      resolvedSubject?.rounding
     );
     if (!result) return { subject: resolvedSubject };
     return {
@@ -184,14 +185,17 @@ export async function getGradeAverageBySubject(
         userId
     );
     const grades = await getGradesBySubjectFromDb(subject, userId, categoryId);
-    const subjectId =
+    const resolvedSubject: Subject | undefined =
       typeof subject === "object"
-        ? subject.id
-        : grades[0]?.subject_fk ??
-          catchProblem(await getSubjectByIdByNameBySubject(subject, categoryId))
-            ?.id;
+        ? subject
+        : catchProblem(await getSubjectByIdByNameBySubject(subject, categoryId));
+    const subjectId = (resolvedSubject?.id ?? grades[0]?.subject_fk)!;
     const parts = await getSubjectPartsForAverage(subjectId, userId);
-    const result = computeSubjectAverage(grades, parts);
+    const result = computeSubjectAverage(
+      grades,
+      parts,
+      resolvedSubject?.rounding
+    );
     if (!result) {
       return {
         subjectId,

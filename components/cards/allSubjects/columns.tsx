@@ -14,11 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { cn, getSortedColumnIcon, truncateText } from "@/lib/utils";
 import { AverageWithSubject, Empty } from "@/types/types";
 import Link from "next/link";
@@ -57,30 +52,6 @@ export function columns(
           isMobile ? 16 : 20
         ).text;
 
-        if (truncated) {
-          return (
-            <>
-              <SubjectGradeBadge
-                average={row.original}
-                className="mr-1"
-                hideText
-              />
-              <Popover>
-                <PopoverTrigger
-                  className={cn(
-                    "text-left text-wrap break-words max-w-40",
-                    isIrrelevant && "text-muted-foreground"
-                  )}
-                >
-                  {truncatedSubject}
-                </PopoverTrigger>
-                <PopoverContent className="w-fit max-w-80 text-wrap break-words">
-                  <p>{subject}</p>
-                </PopoverContent>
-              </Popover>
-            </>
-          );
-        }
         return (
           <>
             <SubjectGradeBadge
@@ -88,9 +59,16 @@ export function columns(
               className="mr-1"
               hideText
             />
-            <span className={isIrrelevant ? "text-muted-foreground" : ""}>
-              {subject}
-            </span>
+            <Link
+              href={`/subject/${row.original.subject.id}`}
+              title={truncated ? subject : undefined}
+              className={cn(
+                "text-left text-wrap break-words max-w-40 underline-offset-4 hover:underline",
+                isIrrelevant && "text-muted-foreground"
+              )}
+            >
+              {truncatedSubject}
+            </Link>
           </>
         );
       },

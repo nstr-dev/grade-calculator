@@ -2,7 +2,7 @@ import { Grade, GradeWithSubject, Preferences, SubjectPart } from "@/db/schema";
 import { ExportableData, importData } from "@/lib/services/export-service";
 import { clearUserSubjectsGradesByCategory } from "@/lib/services/user-service";
 import { importFailedToast } from "@/lib/toasts";
-import { secondsSinceMidnight } from "@/lib/utils";
+import { roundToStep, secondsSinceMidnight } from "@/lib/utils";
 import { Average, AverageWithSubject, Empty, PartAverage } from "@/types/types";
 
 export function doesGradePass(
@@ -39,21 +39,23 @@ function weightedMean(grades: Grade[]) {
 
 export function computeSubjectAverage(
   grades: Grade[],
-  parts: SubjectPart[] = []
+  parts: SubjectPart[] = [],
+  subjectRounding?: number | null
 ): SubjectAverageResult | undefined {
   const valid = grades.filter(
     (grade) => grade.value !== null && grade.value !== undefined
   );
-  const partIds = new Set(parts.map((part) => part.id));
+  const leafIds = new Set(leafParts(parts).map((part) => part.id));
   const assigned = valid.filter(
-    (grade) => grade.part_fk !== null && partIds.has(grade.part_fk)
+    (grade) => grade.part_fk !== null && leafIds.has(grade.part_fk)
   );
 
   if (parts.length === 0 || assigned.length === 0) {
     const flat = weightedMean(valid);
     if (flat.average === undefined) return undefined;
     return {
-      gradeAverage: flat.average,
+      gradeAverage: roundToStep(flat.average, subjectRounding),
+      rawGradeAverage: flat.average,
       gradeAmount: valid.length,
       gradeWeightedAmount: flat.totalWeight,
       gradeSum: flat.sum,
@@ -61,45 +63,124 @@ export function computeSubjectAverage(
     };
   }
 
-  const perPart = parts.map((part) => {
-    const partGrades = assigned.filter((grade) => grade.part_fk === part.id);
-    return { part, grades: partGrades, ...weightedMean(partGrades) };
-  });
-  const activeWeight = perPart
-    .filter((entry) => entry.average !== undefined)
-    .reduce((acc, entry) => acc + (entry.part.weight ?? 0), 0);
-
   const counted = weightedMean(assigned);
-  if (activeWeight <= 0 || counted.totalWeight <= 0) return undefined;
+  if (counted.totalWeight <= 0) return undefined;
 
-  const average =
-    perPart.reduce(
-      (acc, entry) =>
-        entry.average === undefined
-          ? acc
-          : acc + entry.average * (entry.part.weight ?? 0),
-      0
-    ) / activeWeight;
+  const evaluate = (part: SubjectPart, share: number): PartAverage => {
+    const children = childParts(parts, part.id);
+    if (children.length === 0) {
+      const partGrades = assigned.filter((grade) => grade.part_fk === part.id);
+      const raw = weightedMean(partGrades).average;
+      return {
+        partId: part.id,
+        parentId: part.parent_fk,
+        name: partLabel(part, parts),
+        weight: part.weight,
+        effectiveWeight: raw === undefined ? 0 : share,
+        rawAverage: raw,
+        average: raw === undefined ? undefined : roundToStep(raw, part.rounding),
+        rounding: part.rounding,
+        gradeAmount: partGrades.length,
+      };
+    }
+    const combined = combine(children, share);
+    return {
+      partId: part.id,
+      parentId: part.parent_fk,
+      name: partLabel(part, parts),
+      weight: part.weight,
+      effectiveWeight: combined.raw === undefined ? 0 : share,
+      rawAverage: combined.raw,
+      average:
+        combined.raw === undefined
+          ? undefined
+          : roundToStep(combined.raw, part.rounding),
+      rounding: part.rounding,
+      gradeAmount: combined.entries.reduce(
+        (acc, entry) => acc + entry.gradeAmount,
+        0
+      ),
+      children: combined.entries,
+    };
+  };
 
-  const partAverages: PartAverage[] = perPart.map((entry) => ({
-    partId: entry.part.id,
-    name: entry.part.name,
-    weight: entry.part.weight,
-    effectiveWeight:
-      entry.average === undefined ? 0 : entry.part.weight / activeWeight,
-    average: entry.average,
-    gradeAmount: entry.grades.length,
-  }));
+  const combine = (level: SubjectPart[], share: number) => {
+    const activeWeight = level
+      .filter((part) => hasGrades(part))
+      .reduce((acc, part) => acc + (part.weight ?? 0), 0);
+    const entries = level.map((part) =>
+      evaluate(
+        part,
+        activeWeight > 0 && hasGrades(part)
+          ? (share * (part.weight ?? 0)) / activeWeight
+          : 0
+      )
+    );
+    const raw =
+      activeWeight > 0
+        ? entries.reduce(
+            (acc, entry, index) =>
+              entry.average === undefined || entry.average === null
+                ? acc
+                : acc + entry.average * (level[index].weight ?? 0),
+            0
+          ) / activeWeight
+        : undefined;
+    return { raw, entries };
+  };
+
+  const hasGrades = (part: SubjectPart): boolean => {
+    const children = childParts(parts, part.id);
+    if (children.length === 0)
+      return assigned.some((grade) => grade.part_fk === part.id);
+    return children.some(hasGrades);
+  };
+
+  const result = combine(childParts(parts, null), 1);
+  if (result.raw === undefined) return undefined;
+  const average = roundToStep(result.raw, subjectRounding);
 
   return {
     gradeAverage: average,
+    rawGradeAverage: result.raw,
     gradeAmount: assigned.length,
     gradeWeightedAmount: counted.totalWeight,
     gradeSum: counted.sum,
     gradeWeightedSum: average * counted.totalWeight,
-    partAverages,
+    partAverages: result.entries,
     unassignedGradeAmount: valid.length - assigned.length,
   };
+}
+
+export function childParts(
+  parts: SubjectPart[],
+  parentId: number | null
+): SubjectPart[] {
+  return parts.filter((part) => (part.parent_fk ?? null) === parentId);
+}
+
+export function partLabel(part: SubjectPart, parts: SubjectPart[]): string {
+  if (part.name) return part.name;
+  return childParts(parts, part.id)
+    .map((child) => child.name)
+    .filter(Boolean)
+    .join(" + ");
+}
+
+export function leafPartLabel(part: SubjectPart, parts: SubjectPart[]): string {
+  const parent = parts.find((entry) => entry.id === part.parent_fk);
+  return parent?.name ? `${parent.name} › ${part.name}` : part.name ?? "";
+}
+
+export function leafParts(parts: SubjectPart[]): SubjectPart[] {
+  const parentIds = new Set(parts.map((part) => part.parent_fk));
+  return parts.filter((part) => !parentIds.has(part.id));
+}
+
+export function flattenPartAverages(partAverages: PartAverage[] = []) {
+  return partAverages.flatMap((part): PartAverage[] =>
+    part.children ? flattenPartAverages(part.children) : [part]
+  );
 }
 
 export function getSubjectAverages(averages: AverageWithSubject[]): number {

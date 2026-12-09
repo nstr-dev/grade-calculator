@@ -129,13 +129,15 @@ export async function getSubjectIdElseAdd(
 export async function quickCreateSubject(
   name: string,
   weight: number,
-  categoryId?: number | undefined
+  categoryId?: number | undefined,
+  rounding?: number | null
 ): Promise<number | Problem> {
   try {
     const userId = await getUserId();
     const newSubject: NewSubject = {
       name,
       weight: weight,
+      rounding: rounding ?? null,
       userId,
       category_fk: categoryId,
     } satisfies NewSubject;
