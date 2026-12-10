@@ -6,6 +6,7 @@ import { CardSkeleton } from "@/components/cards/card-skeleton";
 import { GradeOverview } from "@/components/cards/grade-overview";
 import { RequiredGrades } from "@/components/cards/required-grades";
 import { useCategory } from "@/components/category-provider";
+import { LandingImportDialog } from "@/components/landing-import-dialog";
 import { CardBoard } from "@/components/ui/cardboard";
 import { GradeWithSubject } from "@/db/schema";
 import { useDevice } from "@/lib/hooks/useMediaQuery";
@@ -140,9 +141,12 @@ export default function GradeAverageCalculator() {
       router.replace("/login?callbackUrl=/home");
   }, [session.status, router]);
 
+  const importDialog = <LandingImportDialog onImported={refreshAll} />;
+
   if (allLoaded)
     return gradeData.length > 0 ? (
       <>
+        {importDialog}
         {isMobile && (
           <CardBoard>
             <AllSubjects
@@ -225,6 +229,7 @@ export default function GradeAverageCalculator() {
       </>
     ) : (
       <CardBoard>
+        {importDialog}
         {averageData.length > 0 && (
           <AllGrades
             data={gradeData}
@@ -244,6 +249,7 @@ export default function GradeAverageCalculator() {
 
   return (
     <>
+      {importDialog}
       <CardBoard className="flex xl:hidden">
         <CardSkeleton wide variant="medium" />
         <CardSkeleton wide variant="large" />

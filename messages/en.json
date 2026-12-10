@@ -619,5 +619,16 @@
       "title": "Your code is not secure enough for my needs and I do not trust you with my data.",
       "description": "You are free to use the legacy version of this web app, which does not store any data on a server. Alternatively, you may selfhost this grade calculator. "
     }
+  },
+  "landing-import": {
+    "title": "Import your grades?",
+    "description": "You entered {count, plural, one {# grade} other {# grades}} for {subject} before signing in. Add {count, plural, one {it} other {them}} to {category}?",
+    "mismatch-title": "Your grades can't be imported",
+    "mismatch-description": "The grades you entered before signing in use a scale from {min} to {max}, but yours goes from {userMin} to {userMax}, so they don't fit.",
+    "import": "Import",
+    "discard": "Discard",
+    "ok": "OK",
+    "success": "Grades imported",
+    "error": "The grades could not be imported"
   }
 }

@@ -10,13 +10,14 @@ import {
   calculateLanding,
   LANDING_SCALE,
   LandingGrade,
+  saveLandingDraft,
 } from "@/lib/landing-calculator";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { ArrowRight, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 type Row = { id: number; value: string; weight: string };
 
@@ -52,11 +53,24 @@ export function LandingCalculator() {
     [grades, nextWeight]
   );
 
-  const updateRow = (id: number, patch: Partial<Row>) =>
+  // Only persist once the visitor changed something, so the sample values
+  // never end up in an account unless they ask for it.
+  const edited = useRef(false);
+  useEffect(() => {
+    if (edited.current) saveLandingDraft({ subject, grades });
+  }, [subject, grades]);
+  const markEdited = () => {
+    edited.current = true;
+  };
+
+  const updateRow = (id: number, patch: Partial<Row>) => {
+    markEdited();
     setRows((current) =>
       current.map((row) => (row.id === id ? { ...row, ...patch } : row))
     );
-  const addRow = () =>
+  };
+  const addRow = () => {
+    markEdited();
     setRows((current) => [
       ...current,
       {
@@ -65,8 +79,11 @@ export function LandingCalculator() {
         weight: "1",
       },
     ]);
-  const removeRow = (id: number) =>
+  };
+  const removeRow = (id: number) => {
+    markEdited();
     setRows((current) => current.filter((row) => row.id !== id));
+  };
 
   const averageText =
     result.average === null ? "--.--" : result.average.toFixed(2);
@@ -96,7 +113,10 @@ export function LandingCalculator() {
           <input
             id={`${fieldId}-subject`}
             value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            onChange={(e) => {
+              markEdited();
+              setSubject(e.target.value);
+            }}
             placeholder={t("subject")}
             maxLength={60}
             className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground"
@@ -234,7 +254,11 @@ export function LandingCalculator() {
             })}
           </p>
           <Button asChild className="shrink-0">
-            <Link href="/login" data-umami-event="Landing Calculator Save">
+            <Link
+              href="/login?callbackUrl=/home"
+              onClick={() => saveLandingDraft({ subject, grades })}
+              data-umami-event="Landing Calculator Save"
+            >
               {t("save")}
               <ArrowRight className="size-4 ml-2" />
             </Link>

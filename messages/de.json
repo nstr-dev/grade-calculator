@@ -618,5 +618,16 @@
   "warnings": {
     "irreversible": "Diese Aktion ist unwiderruflich",
     "storage-waste": "Datenspeicher wachsen nicht auf Bäumen."
+  },
+  "landing-import": {
+    "title": "Noten importieren?",
+    "description": "Du hast vor der Anmeldung {count, plural, one {# Note} other {# Noten}} für {subject} eingegeben. In {category} übernehmen?",
+    "mismatch-title": "Deine Noten können nicht importiert werden",
+    "mismatch-description": "Die Noten, die du vor der Anmeldung eingegeben hast, verwenden eine Skala von {min} bis {max}, deine geht von {userMin} bis {userMax}. Sie passen deshalb nicht.",
+    "import": "Importieren",
+    "discard": "Verwerfen",
+    "ok": "OK",
+    "success": "Noten importiert",
+    "error": "Die Noten konnten nicht importiert werden"
   }
 }

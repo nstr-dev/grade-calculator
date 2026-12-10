@@ -61,3 +61,44 @@ export function calculateLanding(
     extraExams,
   };
 }
+
+const DRAFT_KEY = "landing-calculator-draft";
+
+export type LandingDraft = { subject: string; grades: LandingGrade[] };
+
+export function saveLandingDraft(draft: LandingDraft) {
+  try {
+    if (draft.grades.length === 0) localStorage.removeItem(DRAFT_KEY);
+    else localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // storage unavailable, the draft is optional
+  }
+}
+
+export function readLandingDraft(): LandingDraft | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw);
+    const grades = Array.isArray(draft?.grades)
+      ? draft.grades.filter(
+          (g: unknown): g is LandingGrade =>
+            typeof (g as LandingGrade)?.value === "number" &&
+            typeof (g as LandingGrade)?.weight === "number" &&
+            (g as LandingGrade).weight > 0
+        )
+      : [];
+    if (typeof draft?.subject !== "string" || grades.length === 0) return null;
+    return { subject: draft.subject.trim().slice(0, 60), grades };
+  } catch {
+    return null;
+  }
+}
+
+export function clearLandingDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // ignore
+  }
+}
