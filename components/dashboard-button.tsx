@@ -14,7 +14,7 @@ export function DashboardButton() {
   }
 
   const getDashboardUrl = () => { 
-    if (pathname === "/dashboard") return "/";
+    if (pathname === "/dashboard") return "/home";
     return "/dashboard";
   }
 

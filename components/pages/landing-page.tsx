@@ -14,7 +14,6 @@ import { CardStack, Highlight } from "@/components/ui/card-stack";
 import { CardBoard } from "@/components/ui/cardboard";
 import { Separator } from "@/components/ui/separator";
 import { Tabs } from "@/components/ui/tabs";
-import { useLoginProviders } from "@/lib/hooks/useLoginProviders";
 import { useDevice } from "@/lib/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { MOCKDATA } from "@/mockdata-export";
@@ -30,26 +29,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 
 export function LandingPage() {
-  const providerQuery = useLoginProviders();
-  const router = useRouter();
-
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  useEffect(() => {
-    if (providerQuery.isLoading) return;
-    if (providerQuery.data.selfhosted) {
-      router.push("/login");
-    }
-  }, [providerQuery, router]);
 
   const { isMobile } = useDevice();
   const t = useTranslations();
@@ -140,7 +127,7 @@ export function LandingPage() {
                               yellow: (text) => (
                                 <Highlight colorName="yellow">{text}</Highlight>
                               ),
-                            }
+                            },
                           )}
                         </p>
                         <p>
@@ -157,40 +144,44 @@ export function LandingPage() {
                                   </a>
                                 </Highlight>
                               ),
-                            }
+                            },
                           )}
-                          <div className="flex justify-center gap-5 mt-5 xl:flex-row flex-col">
-                            <Button className="w-full shadow-md" asChild>
-                              <Link href={"/login"}>
-                                <Sparkles className="size-4 mr-2 flex-shrink-0" />
-                                {isMobile
-                                  ? t(
-                                      "landing-page.getting-started-about.to-the-app-short"
-                                    )
-                                  : t(
-                                      "landing-page.getting-started-about.to-the-app-long"
-                                    )}
-                              </Link>
-                            </Button>
-                            <Button
-                              data-umami-event="Navigate to Legacy Version"
-                              className="w-full shadow-md"
-                              variant={"secondary"}
-                              asChild
-                            >
-                              <Link href={"https://legacy.grades.nstr.dev"}>
-                                <Globe className="size-4 mr-2 flex-shrink-0" />
-                                {isMobile
-                                  ? t(
-                                      "landing-page.getting-started-about.to-legacy-short"
-                                    )
-                                  : t(
-                                      "landing-page.getting-started-about.to-legacy-long"
-                                    )}
-                              </Link>
-                            </Button>
-                          </div>
                         </p>
+                        <div className="flex justify-center gap-5 xl:flex-row flex-col">
+                          <Button
+                            data-umami-event="Navigate to App"
+                            className="w-full shadow-md"
+                            asChild
+                          >
+                            <Link href={"/login"}>
+                              <Sparkles className="size-4 mr-2 flex-shrink-0" />
+                              {isMobile
+                                ? t(
+                                    "landing-page.getting-started-about.to-the-app-short",
+                                  )
+                                : t(
+                                    "landing-page.getting-started-about.to-the-app-long",
+                                  )}
+                            </Link>
+                          </Button>
+                          <Button
+                            data-umami-event="Navigate to Legacy Version"
+                            className="w-full shadow-md"
+                            variant={"secondary"}
+                            asChild
+                          >
+                            <Link href={"https://legacy.grades.nstr.dev"}>
+                              <Globe className="size-4 mr-2 flex-shrink-0" />
+                              {isMobile
+                                ? t(
+                                    "landing-page.getting-started-about.to-legacy-short",
+                                  )
+                                : t(
+                                    "landing-page.getting-started-about.to-legacy-long",
+                                  )}
+                            </Link>
+                          </Button>
+                        </div>
                       </CardContent>
                     </Card>
                   </CardBoard>
@@ -242,7 +233,7 @@ export function LandingPage() {
                             yellow: (text) => (
                               <Highlight colorName="yellow">{text}</Highlight>
                             ),
-                          }
+                          },
                         )}
                       </p>
                       <p>
@@ -259,40 +250,44 @@ export function LandingPage() {
                                 </a>
                               </Highlight>
                             ),
-                          }
+                          },
                         )}
-                        <div className="flex justify-center gap-5 mt-5 xl:flex-row flex-col">
-                          <Button className="w-full shadow-md" asChild>
-                            <Link href={"/login"}>
-                              <Sparkles className="size-4 mr-2 flex-shrink-0" />
-                              {isMobile
-                                ? t(
-                                    "landing-page.getting-started-about.to-the-app-short"
-                                  )
-                                : t(
-                                    "landing-page.getting-started-about.to-the-app-long"
-                                  )}
-                            </Link>
-                          </Button>
-                          <Button
-                            data-umami-event="Navigate to Legacy Version"
-                            className="w-full shadow-md"
-                            variant={"secondary"}
-                            asChild
-                          >
-                            <Link href={"https://legacy.grades.nstr.dev"}>
-                              <Globe className="size-4 mr-2 flex-shrink-0" />
-                              {isMobile
-                                ? t(
-                                    "landing-page.getting-started-about.to-legacy-short"
-                                  )
-                                : t(
-                                    "landing-page.getting-started-about.to-legacy-long"
-                                  )}
-                            </Link>
-                          </Button>
-                        </div>
                       </p>
+                      <div className="flex justify-center gap-5 xl:flex-row flex-col">
+                        <Button
+                          data-umami-event="Navigate to App"
+                          className="w-full shadow-md"
+                          asChild
+                        >
+                          <Link href={"/login"}>
+                            <Sparkles className="size-4 mr-2 flex-shrink-0" />
+                            {isMobile
+                              ? t(
+                                  "landing-page.getting-started-about.to-the-app-short",
+                                )
+                              : t(
+                                  "landing-page.getting-started-about.to-the-app-long",
+                                )}
+                          </Link>
+                        </Button>
+                        <Button
+                          data-umami-event="Navigate to Legacy Version"
+                          className="w-full shadow-md"
+                          variant={"secondary"}
+                          asChild
+                        >
+                          <Link href={"https://legacy.grades.nstr.dev"}>
+                            <Globe className="size-4 mr-2 flex-shrink-0" />
+                            {isMobile
+                              ? t(
+                                  "landing-page.getting-started-about.to-legacy-short",
+                                )
+                              : t(
+                                  "landing-page.getting-started-about.to-legacy-long",
+                                )}
+                          </Link>
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                   <Card className="shadow-md">
@@ -367,16 +362,13 @@ export function LandingPage() {
       ),
     },
   ];
-  if (providerQuery.data && !providerQuery.data.selfhosted)
-    return (
-      <div className="w-full h-fit">
-        <div className="[perspective:1000px] h-full relative b flex flex-col mx-auto w-11/12">
-          <Tabs tabs={PAGE_TABS} />
-        </div>
+  return (
+    <div className="w-full h-fit">
+      <div className="[perspective:1000px] h-full relative b flex flex-col mx-auto w-11/12">
+        <Tabs tabs={PAGE_TABS} />
       </div>
-    );
-
-  return <></>;
+    </div>
+  );
 }
 
 const REVIEW_CARDS = [
@@ -456,7 +448,6 @@ const REVIEW_CARDS = [
 
 function GettingStartedTab() {
   const { isMobile } = useDevice();
-  const theme = useTheme();
   const t = useTranslations();
   return (
     <CardBoard row={!isMobile}>
@@ -487,30 +478,34 @@ function GettingStartedTab() {
                   </Highlight>
                 ),
               })}
-              <div className="flex justify-center gap-5 mt-5 xl:flex-row flex-col">
-                <Button className="w-full shadow-md" asChild>
-                  <Link href={"/login"}>
-                    <Sparkles className="size-4 mr-2 flex-shrink-0" />
-                    {isMobile
-                      ? t("landing-page.getting-started-about.to-the-app-short")
-                      : t("landing-page.getting-started-about.to-the-app-long")}
-                  </Link>
-                </Button>
-                <Button
-                  data-umami-event="Navigate to Legacy Version"
-                  className="w-full shadow-md"
-                  variant={"secondary"}
-                  asChild
-                >
-                  <Link href={"https://legacy.grades.nstr.dev"}>
-                    <Globe className="size-4 mr-2 flex-shrink-0" />
-                    {isMobile
-                      ? t("landing-page.getting-started-about.to-legacy-short")
-                      : t("landing-page.getting-started-about.to-legacy-long")}
-                  </Link>
-                </Button>
-              </div>
             </p>
+            <div className="flex justify-center gap-5 xl:flex-row flex-col">
+              <Button
+                data-umami-event="Navigate to App"
+                className="w-full shadow-md"
+                asChild
+              >
+                <Link href={"/login"}>
+                  <Sparkles className="size-4 mr-2 flex-shrink-0" />
+                  {isMobile
+                    ? t("landing-page.getting-started-about.to-the-app-short")
+                    : t("landing-page.getting-started-about.to-the-app-long")}
+                </Link>
+              </Button>
+              <Button
+                data-umami-event="Navigate to Legacy Version"
+                className="w-full shadow-md"
+                variant={"secondary"}
+                asChild
+              >
+                <Link href={"https://legacy.grades.nstr.dev"}>
+                  <Globe className="size-4 mr-2 flex-shrink-0" />
+                  {isMobile
+                    ? t("landing-page.getting-started-about.to-legacy-short")
+                    : t("landing-page.getting-started-about.to-legacy-long")}
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -520,49 +515,34 @@ function GettingStartedTab() {
               {t("landing-page.screenshot-desc")}
             </CardDescription>
             <CardContent className="flex flex-col gap-4 p-3">
-              {theme.resolvedTheme === "dark" ? (
-                <>
+              {(["light", "dark"] as const).map((mode) => (
+                <div
+                  key={mode}
+                  className={cn(
+                    "flex-col gap-4",
+                    mode === "dark" ? "hidden dark:flex" : "flex dark:hidden",
+                  )}
+                >
                   <Image
-                    src={"/screenshot-dark.png"}
-                    alt={t("landing-page.screenshot-dark-mode")}
+                    src={`/screenshot-${mode}.png`}
+                    alt={t(`landing-page.screenshot-${mode}-mode`)}
                     className="w-full border-2 border-muted rounded-md"
                     width="2213"
                     height="1941"
                   />
                   <Link
-                    href={"/screenshot-dark.png"}
+                    href={`/screenshot-${mode}.png`}
                     target="_blank"
                     className={cn(
                       buttonVariants({ variant: "link" }),
-                      "flex flex-row gap-2 w-fit justify-center"
+                      "flex flex-row gap-2 w-fit justify-center",
                     )}
                   >
                     {t("landing-page.open-image")}
                     <ExternalLinkIcon className="size-4" />
                   </Link>
-                </>
-              ) : (
-                <>
-                  <Image
-                    src={"/screenshot-light.png"}
-                    alt={t("landing-page.screenshot-light-mode")}
-                    className="w-full border-2 border-muted rounded-md"
-                    width="2213"
-                    height="1941"
-                  />
-                  <Link
-                    href={"/screenshot-light.png"}
-                    target="_blank"
-                    className={cn(
-                      buttonVariants({ variant: "link" }),
-                      "flex flex-row gap-2 w-fit justify-center"
-                    )}
-                  >
-                    {t("landing-page.open-image")}
-                    <ExternalLinkIcon className="size-4" />
-                  </Link>
-                </>
-              )}
+                </div>
+              ))}
             </CardContent>
           </CardHeader>
         </Card>
