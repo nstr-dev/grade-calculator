@@ -1,710 +1,246 @@
-"use client";
-import { AverageOverview } from "@/components/cards/average-overview";
-import { GradeOverview } from "@/components/cards/grade-overview";
-import { RequiredGrades } from "@/components/cards/required-grades";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { LandingCalculator } from "@/components/landing/calculator";
+import { LandingDemo } from "@/components/landing/demo";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { CardStack, Highlight } from "@/components/ui/card-stack";
-import { CardBoard } from "@/components/ui/cardboard";
-import { Separator } from "@/components/ui/separator";
-import { Tabs } from "@/components/ui/tabs";
-import { useDevice } from "@/lib/hooks/useMediaQuery";
-import { cn } from "@/lib/utils";
-import { MOCKDATA } from "@/mockdata-export";
+  ReadoutLabel,
+  ReadoutPanel,
+  SegmentDigits,
+} from "@/components/landing/readout";
+import { Reveal } from "@/components/landing/reveal";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { SiGithub } from "@icons-pack/react-simple-icons";
-import { motion } from "framer-motion";
-import {
-  CalculatorIcon,
-  ExternalLinkIcon,
-  Globe,
-  GroupIcon,
-  Info,
-  LineChartIcon,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import Link from "next/link";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode } from "react";
 
-export function LandingPage() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+const GITHUB_URL = "https://github.com/noahstreller/grade-calculator";
+const LEGACY_URL = "https://legacy.grades.nstr.dev";
+const SELFHOSTING_URL =
+  "https://links.nstr.dev/projects-grades?page=selfhosting";
 
-  const { isMobile } = useDevice();
-  const t = useTranslations();
+const STEPS = ["enter", "see", "track"] as const;
 
-  const PAGE_TABS = [
-    {
-      title: (
-        <div className="flex flex-row items-center gap-2">
-          <Sparkles className="size-4" />
-          {t("landing-page.tabs.getting-started")}
-        </div>
-      ),
-      value: "start",
-      content: <GettingStartedTab />,
-    },
-    {
-      title: (
-        <div className="flex flex-row items-center gap-2">
-          <Info className="size-4" />
-          {t("landing-page.tabs.learn-more")}
-        </div>
-      ),
-      value: "about",
-      content: (
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>{t("landing-page.about.title")}</CardTitle>
-            <CardDescription>
-              {t("landing-page.about.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="hidden lg:flex flex-col">
-              <CardBoard>
-                <CardBoard row>
-                  <CardBoard>
-                    <Card className="shadow-md">
-                      <CardHeader>
-                        <CardTitle>
-                          {t("landing-page.about.description-label")}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="gap-5 flex flex-col">
-                        <p>
-                          {t.rich("landing-page.about.short-description", {
-                            green: (text) => (
-                              <Highlight colorName="green">{text}</Highlight>
-                            ),
-                            red: (text) => (
-                              <Highlight colorName="red">{text}</Highlight>
-                            ),
-                          })}
-                        </p>
-                        <p>
-                          {t.rich("landing-page.about.credit-description", {
-                            shadcn: (text) => (
-                              <Highlight colorName="blue">
-                                <a target="_blank" href="https://ui.shadcn.com">
-                                  {text}
-                                </a>
-                              </Highlight>
-                            ),
-                            aceternity: (text) => (
-                              <Highlight colorName="blue">
-                                <a
-                                  target="_blank"
-                                  href="https://ui.aceternity.com/components"
-                                >
-                                  {text}
-                                </a>
-                              </Highlight>
-                            ),
-                          })}
-                        </p>
-                      </CardContent>
-                    </Card>
-                    <Card className="shadow-xl">
-                      <CardHeader>
-                        <CardTitle>
-                          {t("landing-page.getting-started-about.title")}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="flex flex-col gap-5">
-                        <p>
-                          {t.rich(
-                            "landing-page.getting-started-about.cloud-desc",
-                            {
-                              yellow: (text) => (
-                                <Highlight colorName="yellow">{text}</Highlight>
-                              ),
-                            },
-                          )}
-                        </p>
-                        <p>
-                          {t.rich(
-                            "landing-page.getting-started-about.cloud-desc-link",
-                            {
-                              link: (text) => (
-                                <Highlight colorName="blue">
-                                  <a
-                                    target="_blank"
-                                    href="https://legacy.grades.nstr.dev"
-                                  >
-                                    {text}
-                                  </a>
-                                </Highlight>
-                              ),
-                            },
-                          )}
-                        </p>
-                        <div className="flex justify-center gap-5 xl:flex-row flex-col">
-                          <Button
-                            data-umami-event="Navigate to App"
-                            className="w-full shadow-md"
-                            asChild
-                          >
-                            <Link href={"/login"}>
-                              <Sparkles className="size-4 mr-2 flex-shrink-0" />
-                              {isMobile
-                                ? t(
-                                    "landing-page.getting-started-about.to-the-app-short",
-                                  )
-                                : t(
-                                    "landing-page.getting-started-about.to-the-app-long",
-                                  )}
-                            </Link>
-                          </Button>
-                          <Button
-                            data-umami-event="Navigate to Legacy Version"
-                            className="w-full shadow-md"
-                            variant={"secondary"}
-                            asChild
-                          >
-                            <Link href={"https://legacy.grades.nstr.dev"}>
-                              <Globe className="size-4 mr-2 flex-shrink-0" />
-                              {isMobile
-                                ? t(
-                                    "landing-page.getting-started-about.to-legacy-short",
-                                  )
-                                : t(
-                                    "landing-page.getting-started-about.to-legacy-long",
-                                  )}
-                            </Link>
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </CardBoard>
-                  <CardBoard>
-                    <CardStack items={REVIEW_CARDS} offset={7} />
-                    <Card className="shadow-md">
-                      <CardHeader>
-                        <CardTitle>
-                          {t("landing-page.about.source-code-label")}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="gap-5 flex flex-col">
-                        <p>{t("landing-page.about.source-code-description")}</p>
-                        <Button
-                          data-umami-event="Navigate to GitHub"
-                          variant={"secondary"}
-                          className="shadow-lg"
-                          asChild
-                        >
-                          <Link
-                            href={
-                              "https://github.com/noahstreller/grade-calculator"
-                            }
-                          >
-                            <SiGithub className="size-4 m-2" />
-                            {t("landing-page.about.source-code-link")}
-                          </Link>
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </CardBoard>
-                </CardBoard>
-              </CardBoard>
-            </div>
-            <div className="flex flex-col gap-10 w-full self-center m-auto">
-              <div className="flex lg:hidden flex-col">
-                <CardBoard>
-                  <Card className="shadow-xl">
-                    <CardHeader>
-                      <CardTitle>
-                        {t("landing-page.getting-started-about.title")}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-5">
-                      <p>
-                        {t.rich(
-                          "landing-page.getting-started-about.cloud-desc",
-                          {
-                            yellow: (text) => (
-                              <Highlight colorName="yellow">{text}</Highlight>
-                            ),
-                          },
-                        )}
-                      </p>
-                      <p>
-                        {t.rich(
-                          "landing-page.getting-started-about.cloud-desc-link",
-                          {
-                            link: (text) => (
-                              <Highlight colorName="blue">
-                                <a
-                                  target="_blank"
-                                  href="https://legacy.grades.nstr.dev"
-                                >
-                                  {text}
-                                </a>
-                              </Highlight>
-                            ),
-                          },
-                        )}
-                      </p>
-                      <div className="flex justify-center gap-5 xl:flex-row flex-col">
-                        <Button
-                          data-umami-event="Navigate to App"
-                          className="w-full shadow-md"
-                          asChild
-                        >
-                          <Link href={"/login"}>
-                            <Sparkles className="size-4 mr-2 flex-shrink-0" />
-                            {isMobile
-                              ? t(
-                                  "landing-page.getting-started-about.to-the-app-short",
-                                )
-                              : t(
-                                  "landing-page.getting-started-about.to-the-app-long",
-                                )}
-                          </Link>
-                        </Button>
-                        <Button
-                          data-umami-event="Navigate to Legacy Version"
-                          className="w-full shadow-md"
-                          variant={"secondary"}
-                          asChild
-                        >
-                          <Link href={"https://legacy.grades.nstr.dev"}>
-                            <Globe className="size-4 mr-2 flex-shrink-0" />
-                            {isMobile
-                              ? t(
-                                  "landing-page.getting-started-about.to-legacy-short",
-                                )
-                              : t(
-                                  "landing-page.getting-started-about.to-legacy-long",
-                                )}
-                          </Link>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card className="shadow-md">
-                    <CardHeader>
-                      <CardTitle>{t("landing-page.about.title")}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="gap-5 flex flex-col">
-                      <p>
-                        {t.rich("landing-page.about.short-description", {
-                          green: (text) => (
-                            <Highlight colorName="green">{text}</Highlight>
-                          ),
-                          red: (text) => (
-                            <Highlight colorName="red">{text}</Highlight>
-                          ),
-                        })}
-                      </p>
-                      <p>
-                        {t.rich("landing-page.about.credit-description", {
-                          shadcn: (text) => (
-                            <Highlight colorName="blue">
-                              <a target="_blank" href="https://ui.shadcn.com">
-                                {text}
-                              </a>
-                            </Highlight>
-                          ),
-                          aceternity: (text) => (
-                            <Highlight colorName="blue">
-                              <a
-                                target="_blank"
-                                href="https://ui.aceternity.com/components"
-                              >
-                                {text}
-                              </a>
-                            </Highlight>
-                          ),
-                        })}
-                      </p>
-                    </CardContent>
-                  </Card>
-                  <Card className="shadow-md mb-5">
-                    <CardHeader>
-                      <CardTitle>
-                        {t("landing-page.about.source-code-label")}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="gap-5 flex flex-col">
-                      <p>{t("landing-page.about.source-code-description")}</p>
-                      <Button
-                        data-umami-event="Navigate to GitHub"
-                        variant={"secondary"}
-                        className="shadow-lg"
-                        asChild
-                      >
-                        <Link
-                          href={
-                            "https://github.com/noahstreller/grade-calculator"
-                          }
-                        >
-                          <SiGithub className="size-4 m-2" />
-                          {t("landing-page.about.source-code-link")}
-                        </Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                  <CardStack items={REVIEW_CARDS} offset={7} />
-                </CardBoard>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      ),
-    },
-  ];
-  return (
-    <div className="w-full h-fit">
-      <div className="[perspective:1000px] h-full relative b flex flex-col mx-auto w-11/12">
-        <Tabs tabs={PAGE_TABS} />
-      </div>
-    </div>
-  );
-}
-
-const REVIEW_CARDS = [
+const SPECS: { key: string; href?: string; event?: string }[] = [
+  { key: "required" },
+  { key: "averages" },
+  { key: "scale" },
+  { key: "subjects" },
+  { key: "overviews" },
+  { key: "organization" },
+  { key: "data" },
   {
-    id: 0,
-    name: "Noah",
-    designation: "Project Creator",
-    content: (
-      <div className="flex flex-col gap-3">
-        <CardTitle>Real review</CardTitle>
-        <Separator />
-        <p>
-          It sure is{" "}
-          <Highlight colorName="yellow">one of the grade calculators</Highlight>{" "}
-          of all times.
-        </p>
-      </div>
-    ),
+    key: "hosting",
+    href: SELFHOSTING_URL,
+    event: "Navigate to Selfhosting Guide",
   },
+  { key: "license", href: GITHUB_URL, event: "Navigate to GitHub" },
   {
-    id: 1,
-    name: "Noah",
-    designation: "User",
-    content: (
-      <div className="flex flex-col gap-3">
-        <CardTitle>Real review</CardTitle>
-        <Separator />
-        <p>There is no way to review this bruh</p>
-      </div>
-    ),
+    key: "no-account",
+    href: LEGACY_URL,
+    event: "Navigate to Legacy Version",
   },
-  {
-    id: 2,
-    name: "Noah",
-    designation: "Tester",
-    content: (
-      <div className="flex flex-col gap-3">
-        <CardTitle>Real review</CardTitle>
-        <Separator />
-        <p>Sorry, nobody has reviewed yet, so this will have to do.</p>
-      </div>
-    ),
-  },
-  {
-    id: 3,
-    name: "Noah",
-    designation: "Lead Developer",
-    content: (
-      <div className="flex flex-col gap-3">
-        <CardTitle>Real review</CardTitle>
-        <Separator />
-        <p>
-          Believe it or not, this calculator also doubles as a{" "}
-          <Highlight colorName="yellow">weather forecaster</Highlight>.
-          Predicted rain on my exam day, and it poured.
-        </p>
-      </div>
-    ),
-  },
-  {
-    id: 4,
-    name: "Noah",
-    designation: "Project Manager",
-    content: (
-      <div className="flex flex-col gap-3">
-        <CardTitle>Real review</CardTitle>
-        <Separator />
-        <p>
-          After using this grade calculator, I achieved{" "}
-          <Highlight colorName="yellow">instant enlightenment</Highlight>. Now
-          pondering the mysteries of the universe instead of my homework.
-        </p>
-      </div>
-    ),
-  },
+  { key: "price" },
 ];
 
-function GettingStartedTab() {
-  const { isMobile } = useDevice();
-  const t = useTranslations();
-  return (
-    <CardBoard row={!isMobile}>
-      <CardBoard>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("landing-page.getting-started-tab.title")}</CardTitle>
-            <CardDescription>
-              {t("landing-page.getting-started-tab.description")}
-            </CardDescription>
-          </CardHeader>
+const linkClass = "underline underline-offset-4 hover:text-foreground";
 
-          <CardContent className="flex flex-col gap-5">
-            <p>
-              {t.rich("landing-page.getting-started-about.cloud-desc", {
-                yellow: (text) => (
-                  <Highlight colorName="yellow">{text}</Highlight>
-                ),
-              })}
+export function LandingPage() {
+  const t = useTranslations("landing-page");
+
+  return (
+    <div className="w-full flex flex-col items-center">
+      <section className="relative w-full">
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 [background-image:linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] [background-size:2rem_2rem] [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]"
+        />
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pt-8 pb-20 lg:grid-cols-[1fr_1.1fr] lg:pt-16">
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <Badge
+              variant="outline"
+              className="mb-6 gap-2 px-3 py-1 text-sm font-normal bg-background"
+            >
+              <Sparkles className="size-3.5" />
+              {t("hero.badge")}
+            </Badge>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl text-balance">
+              {t("hero.title")}
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-muted-foreground text-balance">
+              {t("hero.subtitle")}
             </p>
-            <p>
-              {t.rich("landing-page.getting-started-about.cloud-desc-link", {
-                link: (text) => (
-                  <Highlight colorName="blue">
-                    <a target="_blank" href="https://legacy.grades.nstr.dev">
-                      {text}
-                    </a>
-                  </Highlight>
-                ),
-              })}
-            </p>
-            <div className="flex justify-center gap-5 xl:flex-row flex-col">
-              <Button
-                data-umami-event="Navigate to App"
-                className="w-full shadow-md"
-                asChild
-              >
-                <Link href={"/login"}>
-                  <Sparkles className="size-4 mr-2 flex-shrink-0" />
-                  {isMobile
-                    ? t("landing-page.getting-started-about.to-the-app-short")
-                    : t("landing-page.getting-started-about.to-the-app-long")}
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <Button size="lg" className="shadow-md" asChild>
+                <Link href="/login" data-umami-event="Navigate to App">
+                  {t("hero.cta")}
+                  <ArrowRight className="size-4 ml-2" />
                 </Link>
               </Button>
               <Button
-                data-umami-event="Navigate to Legacy Version"
-                className="w-full shadow-md"
-                variant={"secondary"}
+                size="lg"
+                variant="secondary"
+                className="shadow-md"
                 asChild
               >
-                <Link href={"https://legacy.grades.nstr.dev"}>
-                  <Globe className="size-4 mr-2 flex-shrink-0" />
-                  {isMobile
-                    ? t("landing-page.getting-started-about.to-legacy-short")
-                    : t("landing-page.getting-started-about.to-legacy-long")}
+                <Link href={GITHUB_URL} data-umami-event="Navigate to GitHub">
+                  <SiGithub className="size-4 mr-2" />
+                  {t("hero.github")}
                 </Link>
               </Button>
             </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("landing-page.screenshot-title")}</CardTitle>
-            <CardDescription>
-              {t("landing-page.screenshot-desc")}
-            </CardDescription>
-            <CardContent className="flex flex-col gap-4 p-3">
-              {(["light", "dark"] as const).map((mode) => (
-                <div
-                  key={mode}
-                  className={cn(
-                    "flex-col gap-4",
-                    mode === "dark" ? "hidden dark:flex" : "flex dark:hidden",
-                  )}
-                >
-                  <Image
-                    src={`/screenshot-${mode}.png`}
-                    alt={t(`landing-page.screenshot-${mode}-mode`)}
-                    className="w-full border-2 border-muted rounded-md"
-                    width="2213"
-                    height="1941"
-                  />
+            <p className="mt-4 text-sm text-muted-foreground">
+              {t.rich("hero.legacy", {
+                link: (text) => (
                   <Link
-                    href={`/screenshot-${mode}.png`}
-                    target="_blank"
-                    className={cn(
-                      buttonVariants({ variant: "link" }),
-                      "flex flex-row gap-2 w-fit justify-center",
-                    )}
+                    href={LEGACY_URL}
+                    data-umami-event="Navigate to Legacy Version"
+                    className={linkClass}
                   >
-                    {t("landing-page.open-image")}
-                    <ExternalLinkIcon className="size-4" />
+                    {text}
                   </Link>
+                ),
+              })}
+            </p>
+          </div>
+          <Reveal className="w-full max-w-xl justify-self-center">
+            <LandingCalculator />
+          </Reveal>
+        </div>
+      </section>
+
+      <Section title={t("steps.title")} description={t("steps.description")}>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step}>
+              <Reveal delay={index * 0.1} className="h-full">
+                <div className="flex h-full flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
+                  <ReadoutPanel className="flex items-center justify-between px-4 py-3">
+                    <ReadoutLabel>{t("steps.step")}</ReadoutLabel>
+                    <span className="text-2xl">
+                      <SegmentDigits
+                        value={String(index + 1).padStart(2, "0")}
+                        width={2}
+                        decimals={0}
+                      />
+                    </span>
+                  </ReadoutPanel>
+                  <h3 className="text-lg font-semibold">
+                    {t(`steps.items.${step}.title`)}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {t(`steps.items.${step}.description`)}
+                  </p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section title={t("specs.title")} description={t("specs.description")}>
+        <Reveal>
+          <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div className="flex items-center justify-between border-b bg-muted/40 px-5 py-3">
+              <ReadoutLabel>{t("specs.model")}</ReadoutLabel>
+              <ReadoutLabel>nstr.dev</ReadoutLabel>
+            </div>
+            <dl className="divide-y">
+              {SPECS.map((spec) => (
+                <div
+                  key={spec.key}
+                  className="grid gap-1 px-5 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6"
+                >
+                  <dt className="text-sm font-medium uppercase tracking-[0.15em] text-muted-foreground">
+                    {t(`specs.rows.${spec.key}.label`)}
+                  </dt>
+                  <dd>
+                    {spec.href
+                      ? t.rich(`specs.rows.${spec.key}.value`, {
+                          link: (text) => (
+                            <Link
+                              href={spec.href!}
+                              data-umami-event={spec.event}
+                              className={linkClass}
+                            >
+                              {text}
+                            </Link>
+                          ),
+                        })
+                      : t(`specs.rows.${spec.key}.value`)}
+                  </dd>
                 </div>
               ))}
-            </CardContent>
-          </CardHeader>
-        </Card>
-      </CardBoard>
-      <Demos />
-    </CardBoard>
+            </dl>
+          </div>
+        </Reveal>
+      </Section>
+
+      <Section title={t("demo.title")} description={t("demo.description")}>
+        <Reveal className="mx-auto w-full max-w-2xl">
+          <LandingDemo />
+        </Reveal>
+      </Section>
+
+      <section className="w-full max-w-6xl px-6 py-16">
+        <Reveal>
+          <div className="flex flex-col items-center gap-6 rounded-2xl border bg-card px-6 py-12 text-center shadow-lg">
+            <h2 className="text-3xl font-bold tracking-tight text-balance">
+              {t("cta.title")}
+            </h2>
+            <p className="max-w-xl text-muted-foreground">
+              {t("cta.description")}
+            </p>
+            <Button size="lg" className="shadow-md" asChild>
+              <Link href="/login" data-umami-event="Navigate to App">
+                {t("cta.button")}
+                <ArrowRight className="size-4 ml-2" />
+              </Link>
+            </Button>
+          </div>
+        </Reveal>
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          {t.rich("credits", {
+            shadcn: (text) => (
+              <Link href="https://ui.shadcn.com" className={linkClass}>
+                {text}
+              </Link>
+            ),
+            aceternity: (text) => (
+              <Link
+                href="https://ui.aceternity.com/components"
+                className={linkClass}
+              >
+                {text}
+              </Link>
+            ),
+          })}
+        </p>
+      </section>
+    </div>
   );
 }
 
-type DemoType = {
-  title: ReactNode;
-  value: string;
-};
-
-const Demos = () => {
-  const t = useTranslations();
-  const demos: DemoType[] = [
-    {
-      title: (
-        <span className="flex flex-row gap-2 justify-center items-center">
-          <LineChartIcon className="size-4 text-muted-foreground" />
-          {t("landing-page.demo-card.demo-grades")}
-        </span>
-      ),
-      value: "grade-overview",
-    },
-    {
-      title: (
-        <span className="flex flex-row gap-2 justify-center items-center">
-          <GroupIcon className="size-4 text-muted-foreground" />
-          {t("landing-page.demo-card.demo-averages")}
-        </span>
-      ),
-      value: "average-overview",
-    },
-    {
-      title: (
-        <span className="flex flex-row gap-2 justify-center items-center">
-          <CalculatorIcon className="size-4 text-muted-foreground" />
-          {t("landing-page.demo-card.demo-calculator")}
-        </span>
-      ),
-      value: "required-grades",
-    },
-  ];
-
-  const [selected, setSelected] = useState<string>("grade-overview");
-
+function Section({
+  title,
+  description,
+  children,
+}: Readonly<{
+  title: string;
+  description: string;
+  children: ReactNode;
+}>) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("landing-page.demo-card.title")}</CardTitle>
-        <CardDescription>
-          {t("landing-page.demo-card.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <DemoSwitcher
-          demos={demos}
-          selected={selected}
-          setSelected={setSelected}
-        />
-        <motion.div layout>
-          {selected === "required-grades" && (
-            <RequiredGrades
-              className="select-none"
-              averageData={MOCKDATA.averageData}
-              showPassingGrades
-            />
-          )}
-          {selected === "grade-overview" && (
-            <GradeOverview
-              className="select-none"
-              data={MOCKDATA.data}
-              failingData={MOCKDATA.failingData(MOCKDATA.averageData)}
-              passingData={MOCKDATA.passingData(MOCKDATA.averageData)}
-              animate={false}
-            />
-          )}
-          {selected === "average-overview" && (
-            <AverageOverview
-              className="select-none"
-              data={MOCKDATA.data}
-              averageData={MOCKDATA.averageData}
-              animate={false}
-            />
-          )}
-        </motion.div>
-      </CardContent>
-    </Card>
-  );
-};
-
-const DemoSwitcher = ({
-  demos,
-  selected,
-  setSelected,
-}: {
-  demos: DemoType[];
-  selected: string;
-  setSelected: Function;
-}) => {
-  const { isMobile } = useDevice();
-
-  if (isMobile)
-    return (
-      <div className="flex flex-row items-center justify-center [perspective:1000px]">
-        <div className="relative overflow-hidden no-visible-scrollbar max-w-full w-fit bg-transparent">
-          {demos.map((demo) => (
-            <button
-              key={demo.value}
-              onClick={() => {
-                setSelected(demo.value);
-              }}
-              className={"mx-1 my-1 px-4 py-1.5 rounded-full bg-muted/[0.3]"}
-              style={{
-                transformStyle: "preserve-3d",
-              }}
-            >
-              {selected === demo.value && (
-                <motion.div
-                  layoutId="clickedbutton-demos"
-                  transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
-                  className={"absolute inset-0 bg-muted rounded-full "}
-                />
-              )}
-
-              <span className="relative block text-foreground">
-                {demo.title}
-              </span>
-            </button>
-          ))}
-        </div>
+    <section className="w-full max-w-6xl px-6 py-16">
+      <div className="mb-10 flex flex-col items-center text-center gap-3">
+        <h2 className="text-3xl font-bold tracking-tight text-balance">
+          {title}
+        </h2>
+        <p className="max-w-2xl text-muted-foreground text-balance">
+          {description}
+        </p>
       </div>
-    );
-
-  return (
-    <div className="flex flex-row items-center justify-center [perspective:1000px]">
-      <div className="relative overflow-auto sm:overflow-visible no-visible-scrollbar max-w-full w-fit border-muted border-2 rounded-full p-1.5 shadow-md">
-        {demos.map((demo) => (
-          <button
-            key={demo.value}
-            onClick={() => {
-              setSelected(demo.value);
-            }}
-            className={"px-4 py-1.5 rounded-full"}
-            style={{
-              transformStyle: "preserve-3d",
-            }}
-          >
-            {selected === demo.value && (
-              <motion.div
-                layoutId="clickedbutton-demos"
-                transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
-                className={"absolute inset-0 bg-muted shadow-lg rounded-full "}
-              />
-            )}
-
-            <span className="relative block text-foreground">{demo.title}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+      {children}
+    </section>
   );
-};
+}

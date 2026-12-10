@@ -294,45 +294,120 @@
     "simulated-goal-grade": "Simulated grade goal"
   },
   "landing-page": {
-    "getting-started-about": {
-      "title": "Getting Started",
-      "to-the-app-short": "To the app",
-      "to-the-app-long": "Continue to the app",
-      "to-legacy-short": "Legacy",
-      "to-legacy-long": "Use the legacy version",
-      "cloud-desc": "This grade calculator features a <yellow>cloud synced</yellow> and a <yellow>legacy</yellow> version, which stores all data locally in your browser.",
-      "cloud-desc-link": "To use the cloud version, you must must log in first. To access the legacy version, <link>click here</link>."
+    "hero": {
+      "badge": "Free and open source",
+      "title": "Know the grade you need to pass",
+      "subtitle": "Type in your grades and see what you need on your next exam. Sign in to keep track of every subject, with weighted averages, charts and any numeric grading scale.",
+      "cta": "Get started",
+      "github": "View on GitHub",
+      "legacy": "Don't want an account? <link>Use the legacy version</link>, which stores everything in your browser."
     },
-    "tabs": {
-      "getting-started": "Getting Started",
-      "learn-more": "Learn More"
+    "calculator": {
+      "default-subject": "Maths",
+      "subject": "Subject",
+      "average": "Average",
+      "next-exam": "Next exam",
+      "status": {
+        "passing": "Passing",
+        "failing": "Failing",
+        "empty": "No grades yet"
+      },
+      "need": {
+        "required": "Needed to pass",
+        "safe": "Already safe",
+        "unreachable": "{count, plural, one {Plus # more exam at {max}} other {Plus # more exams at {max}}}"
+      },
+      "grade": "Grade",
+      "weight": "Weight",
+      "add": "Add grade",
+      "remove": "Remove grade",
+      "next-weight": "Next exam weight",
+      "scale": "Scale {min} to {max}, passing at {passing}. You can change it in the app.",
+      "save": "Save to your account"
     },
-    "getting-started-tab": {
-      "title": "Getting Started",
-      "description": "You can start using the grade calculator right away"
+    "steps": {
+      "title": "How it works",
+      "description": "Three steps, no spreadsheet.",
+      "step": "Step",
+      "items": {
+        "enter": {
+          "title": "Enter your grades",
+          "description": "Add each grade with its weight, subject by subject."
+        },
+        "see": {
+          "title": "See what you need",
+          "description": "The grade you need on your next exam updates as you type."
+        },
+        "track": {
+          "title": "Keep track",
+          "description": "Sign in and your subjects are synced, with charts and overviews for the whole term."
+        }
+      }
     },
-    "about": {
-      "title": "About this project",
-      "description": "Some boring additional information about this project.",
-      "description-label": "Description",
-      "short-description": "This project is a grade calculator / dashboard. It allows for some customization; for example, you are able to define the grading scale yourself. As of right now, it supports only <green>numeric scales</green> and does not support <red>letter grades</red>.",
-      "credit-description": "This project uses some components from <shadcn>shadcn/ui</shadcn> and <aceternity>Aceternity-UI</aceternity>.",
-      "source-code-label": "Source Code",
-      "source-code-description": "You can find the source code for this project on GitHub.",
-      "source-code-link": "View on GitHub"
+    "specs": {
+      "title": "Specifications",
+      "description": "Everything it does, at a glance.",
+      "model": "Grade Calculator",
+      "rows": {
+        "required": {
+          "label": "Required grades",
+          "value": "Per subject, for your next exam"
+        },
+        "averages": {
+          "label": "Averages",
+          "value": "Weighted, per subject and overall"
+        },
+        "scale": {
+          "label": "Grading scale",
+          "value": "Any numeric scale, higher or lower is better"
+        },
+        "subjects": {
+          "label": "Subjects",
+          "value": "Weighted, can be split into parts with their own rounding"
+        },
+        "overviews": {
+          "label": "Overviews",
+          "value": "Charts, passing and failing subjects, subjects to revise"
+        },
+        "organization": {
+          "label": "Organization",
+          "value": "Categories per school, archive when a new term starts"
+        },
+        "data": {
+          "label": "Your data",
+          "value": "Import, export and one-click deletion"
+        },
+        "hosting": {
+          "label": "Hosting",
+          "value": "Hosted for you, or <link>self-hosted with Docker</link>"
+        },
+        "license": {
+          "label": "License",
+          "value": "Apache 2.0, <link>source on GitHub</link>"
+        },
+        "no-account": {
+          "label": "No account",
+          "value": "<link>Legacy version</link>, data stays in your browser (no longer maintained)"
+        },
+        "price": {
+          "label": "Price",
+          "value": "Free, no ads"
+        }
+      }
     },
-    "demo-card": {
-      "title": "Demo",
-      "description": "You can try out different demos here.",
-      "demo-grades": "Grades",
-      "demo-averages": "Averages",
-      "demo-calculator": "Calculator"
+    "demo": {
+      "title": "The full app",
+      "description": "Real cards from the app, running on sample data.",
+      "grades": "Grades",
+      "averages": "Averages",
+      "calculator": "Calculator"
     },
-    "open-image": "Open image",
-    "screenshot-title": "Screenshot",
-    "screenshot-light-mode": "Screenshot Light Mode",
-    "screenshot-dark-mode": "Screenshot Dark Mode",
-    "screenshot-desc": "This is what the grade calculator looks like."
+    "cta": {
+      "title": "Stop calculating your grades by hand",
+      "description": "Free forever, with no ads.",
+      "button": "Get started"
+    },
+    "credits": "This project uses components from <shadcn>shadcn/ui</shadcn> and <aceternity>Aceternity UI</aceternity>."
   },
   "filters": {
     "filter-by-subject": "Filter by subject",
