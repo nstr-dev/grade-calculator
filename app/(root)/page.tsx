@@ -1,5 +1,11 @@
-import GradeAverageCalculator from "@/components/pages/grade-average-calculator";
+import { LandingPage } from "@/components/pages/landing-page";
+import { auth } from "@/lib/auth";
+import { getProvidersByEnvironment } from "@/lib/loginProviderRoute";
+import { redirect } from "next/navigation";
 
-export default function Home() {
-  return <GradeAverageCalculator />;
+export default async function Landing() {
+  const session = await auth();
+  if (session) redirect("/home");
+  if (getProvidersByEnvironment().selfhosted) redirect("/login");
+  return <LandingPage />;
 }

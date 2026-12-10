@@ -14,7 +14,6 @@ import { CardStack, Highlight } from "@/components/ui/card-stack";
 import { CardBoard } from "@/components/ui/cardboard";
 import { Separator } from "@/components/ui/separator";
 import { Tabs } from "@/components/ui/tabs";
-import { useLoginProviders } from "@/lib/hooks/useLoginProviders";
 import { useDevice } from "@/lib/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { MOCKDATA } from "@/mockdata-export";
@@ -33,23 +32,12 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
 
 export function LandingPage() {
-  const providerQuery = useLoginProviders();
-  const router = useRouter();
-
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-
-  useEffect(() => {
-    if (providerQuery.isLoading) return;
-    if (providerQuery.data.selfhosted) {
-      router.push("/login");
-    }
-  }, [providerQuery, router]);
 
   const { isMobile } = useDevice();
   const t = useTranslations();
@@ -160,7 +148,11 @@ export function LandingPage() {
                             }
                           )}
                           <div className="flex justify-center gap-5 mt-5 xl:flex-row flex-col">
-                            <Button className="w-full shadow-md" asChild>
+                            <Button
+                              data-umami-event="Navigate to App"
+                              className="w-full shadow-md"
+                              asChild
+                            >
                               <Link href={"/login"}>
                                 <Sparkles className="size-4 mr-2 flex-shrink-0" />
                                 {isMobile
@@ -262,7 +254,11 @@ export function LandingPage() {
                           }
                         )}
                         <div className="flex justify-center gap-5 mt-5 xl:flex-row flex-col">
-                          <Button className="w-full shadow-md" asChild>
+                          <Button
+                            data-umami-event="Navigate to App"
+                            className="w-full shadow-md"
+                            asChild
+                          >
                             <Link href={"/login"}>
                               <Sparkles className="size-4 mr-2 flex-shrink-0" />
                               {isMobile
@@ -367,16 +363,13 @@ export function LandingPage() {
       ),
     },
   ];
-  if (providerQuery.data && !providerQuery.data.selfhosted)
-    return (
-      <div className="w-full h-fit">
-        <div className="[perspective:1000px] h-full relative b flex flex-col mx-auto w-11/12">
-          <Tabs tabs={PAGE_TABS} />
-        </div>
+  return (
+    <div className="w-full h-fit">
+      <div className="[perspective:1000px] h-full relative b flex flex-col mx-auto w-11/12">
+        <Tabs tabs={PAGE_TABS} />
       </div>
-    );
-
-  return <></>;
+    </div>
+  );
 }
 
 const REVIEW_CARDS = [
@@ -488,7 +481,11 @@ function GettingStartedTab() {
                 ),
               })}
               <div className="flex justify-center gap-5 mt-5 xl:flex-row flex-col">
-                <Button className="w-full shadow-md" asChild>
+                <Button
+                  data-umami-event="Navigate to App"
+                  className="w-full shadow-md"
+                  asChild
+                >
                   <Link href={"/login"}>
                     <Sparkles className="size-4 mr-2 flex-shrink-0" />
                     {isMobile
