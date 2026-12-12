@@ -77,18 +77,18 @@ export function LandingImportDialog({
         }),
         true
       );
-      for (const grade of draft.grades) {
-        catchProblem(
-          await addGrade({
+      const results = await Promise.all(
+        draft.grades.map((grade) =>
+          addGrade({
             value: grade.value,
             weight: grade.weight,
             subject_fk: subjectId,
             category_fk: category.id,
             date: new Date(),
-          }),
-          true
-        );
-      }
+          })
+        )
+      );
+      for (const result of results) catchProblem(result, true);
       toast(t("success"), { description: subject });
       onImported();
     } catch {
@@ -132,7 +132,7 @@ export function LandingImportDialog({
                 data-umami-event="Landing Import"
                 onClick={(e) => {
                   e.preventDefault();
-                  importDraft();
+                  void importDraft();
                 }}
               >
                 {t("import")}

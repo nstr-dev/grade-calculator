@@ -49,6 +49,7 @@ import {
   isSameScale,
   isValidScale,
   LandingGrade,
+  LandingResult,
   LandingScale,
   saveLandingDraft,
 } from "@/lib/landing-calculator";
@@ -217,23 +218,7 @@ export function LandingCalculator() {
     (template) => scaleValid && isSameScale(template.scale, parsedScale)
   );
 
-  const subjectColor =
-    result.passing === null
-      ? "text-muted-foreground"
-      : result.passing
-        ? "text-green-400"
-        : "text-red-400";
-
-  const showSign =
-    result.status !== "safe" &&
-    result.required !== (scale.inverse ? scale.min : scale.max);
-
-  let overflow = "";
-  if (result.extraExams > 10)
-    overflow = ` + ${result.extraExams} × ${scale.inverse ? scale.min : scale.max}`;
-  else
-    for (let i = 0; i < result.extraExams; i++)
-      overflow += ` + ${scale.inverse ? scale.min : scale.max}`;
+  const subjectColor = passingColor(result.passing);
 
   return (
     <Card className="w-full">
@@ -258,43 +243,16 @@ export function LandingCalculator() {
       <CardContent className="flex flex-col gap-5">
         <h2>
           {t.rich("grades.simulatedWeight-label", {
-            weight: () => (
-              <Highlight colorName="yellow">{simulatedWeight}</Highlight>
-            ),
+            weight: highlighted(simulatedWeight),
           })}
         </h2>
 
-        <Card>
-          <CardHeader>
-            <h2>
-              <b className={cn("mr-2", subjectColor)}>
-                {subject.trim() || tc("default-subject")}
-              </b>
-              <Badge variant="secondary">
-                {countedGrades} {t("grades.grades", { count: countedGrades })}
-              </Badge>
-            </h2>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl text-muted-foreground">
-              {showSign && (
-                <span className="text-4xl">
-                  {scale.inverse
-                    ? t("generic.less-than")
-                    : t("generic.greater-than")}
-                </span>
-              )}
-              <b className="text-5xl text-foreground">
-                {round(result.required, 2)}
-              </b>
-              {overflow}
-              <br />
-              {result.status === "safe"
-                ? t("required-grades.passed")
-                : t("required-grades.required")}
-            </p>
-          </CardContent>
-        </Card>
+        <RequiredGradeCard
+          subject={subject.trim() || tc("default-subject")}
+          gradeCount={countedGrades}
+          result={result}
+          scale={scale}
+        />
 
         <DetailRow
           title={tc("average")}
@@ -590,6 +548,66 @@ export function LandingCalculator() {
           </Link>
         </Button>
       </CardFooter>
+    </Card>
+  );
+}
+
+function passingColor(passing: boolean | null) {
+  if (passing === null) return "text-muted-foreground";
+  return passing ? "text-green-400" : "text-red-400";
+}
+
+function highlighted(value: number) {
+  return function HighlightedValue() {
+    return <Highlight colorName="yellow">{value}</Highlight>;
+  };
+}
+
+function overflowText(result: LandingResult, scale: LandingScale) {
+  const best = scale.inverse ? scale.min : scale.max;
+  if (result.extraExams > 10) return ` + ${result.extraExams} × ${best}`;
+  return ` + ${best}`.repeat(result.extraExams);
+}
+
+function RequiredGradeCard({
+  subject,
+  gradeCount,
+  result,
+  scale,
+}: Readonly<{
+  subject: string;
+  gradeCount: number;
+  result: LandingResult;
+  scale: LandingScale;
+}>) {
+  const t = useTranslations();
+  const best = scale.inverse ? scale.min : scale.max;
+  const showSign = result.status !== "safe" && result.required !== best;
+  const sign = scale.inverse
+    ? t("generic.less-than")
+    : t("generic.greater-than");
+
+  return (
+    <Card>
+      <CardHeader>
+        <h2>
+          <b className={cn("mr-2", passingColor(result.passing))}>{subject}</b>
+          <Badge variant="secondary">
+            {gradeCount} {t("grades.grades", { count: gradeCount })}
+          </Badge>
+        </h2>
+      </CardHeader>
+      <CardContent>
+        <p className="text-2xl text-muted-foreground">
+          {showSign && <span className="text-4xl">{sign}</span>}
+          <b className="text-5xl text-foreground">{round(result.required, 2)}</b>
+          {overflowText(result, scale)}
+          <br />
+          {result.status === "safe"
+            ? t("required-grades.passed")
+            : t("required-grades.required")}
+        </p>
+      </CardContent>
     </Card>
   );
 }
