@@ -2,11 +2,20 @@
 import { AverageOverview } from "@/components/cards/average-overview";
 import { GradeOverview } from "@/components/cards/grade-overview";
 import { RequiredGrades } from "@/components/cards/required-grades";
+import { cn } from "@/lib/utils";
 import { MOCKDATA } from "@/mockdata-export";
-import { motion } from "framer-motion";
+import {
+  motion,
+  MotionValue,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { CalculatorIcon, GroupIcon, LineChartIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 type Demo = {
   value: string;
@@ -14,9 +23,141 @@ type Demo = {
   icon: ReactNode;
 };
 
+function DemoCard({ value }: Readonly<{ value: string }>) {
+  if (value === "grade-overview")
+    return (
+      <GradeOverview
+        data={MOCKDATA.data}
+        failingData={MOCKDATA.failingData(MOCKDATA.averageData)}
+        passingData={MOCKDATA.passingData(MOCKDATA.averageData)}
+        animate={false}
+      />
+    );
+  if (value === "average-overview")
+    return (
+      <AverageOverview
+        data={MOCKDATA.data}
+        averageData={MOCKDATA.averageData}
+        animate={false}
+      />
+    );
+  return (
+    <RequiredGrades
+      averageData={MOCKDATA.averageData}
+      showPassingGrades
+      alwaysOpen
+    />
+  );
+}
+
+function HandCard({
+  value,
+  label,
+  offset,
+  spread,
+  reduceMotion,
+  maxHeight,
+  onSelect,
+  onHeight,
+}: Readonly<{
+  value: string;
+  label: string;
+  offset: number;
+  spread: MotionValue<number>;
+  reduceMotion: boolean;
+  maxHeight?: number;
+  onSelect: () => void;
+  onHeight: (value: string, height: number) => void;
+}>) {
+  const front = offset === 0;
+  const pos = useSpring(offset, { stiffness: 170, damping: 24 });
+  const content = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (reduceMotion) pos.jump(offset);
+    else pos.set(offset);
+  }, [offset, reduceMotion, pos]);
+
+  useEffect(() => {
+    const el = content.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => onHeight(value, el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [value, onHeight]);
+
+  const away = (p: number) => Math.min(1, Math.abs(p));
+  const x = useTransform([pos, spread], ([p, s]: number[]) => `${p * 40 * s}%`);
+  const y = useTransform([pos, spread], ([p, s]: number[]) => 16 * (1 - s) * away(p));
+  const rotate = useTransform([pos, spread], ([p, s]: number[]) => p * 6 * s);
+  const scale = useTransform([pos, spread], ([p, s]: number[]) => {
+    const center = 0.96 + 0.04 * s;
+    const side = 0.94 - 0.14 * s;
+    return center + (side - center) * away(p);
+  });
+  const opacity = useTransform([pos, spread], ([p, s]: number[]) => {
+    const side = Math.min(1, s / 0.4);
+    return 1 + (side - 1) * away(p);
+  });
+
+  return (
+    <motion.div
+      style={{ x, y, rotate, scale, opacity }}
+      className={cn(
+        "self-start [grid-area:1/1]",
+        front ? "z-10" : "z-0 max-lg:hidden",
+      )}
+    >
+      <div
+        style={front ? undefined : { maxHeight }}
+        className={cn(
+          "relative overflow-hidden rounded-lg transition duration-300 ease-out",
+          !front && "opacity-70 hover:-translate-y-4 hover:opacity-100",
+        )}
+      >
+        <div
+          ref={content}
+          inert={!front}
+          className={cn(!front && "pointer-events-none")}
+        >
+          <DemoCard value={value} />
+        </div>
+        {!front && (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onClick={onSelect}
+            data-umami-event="Landing Demo"
+            data-umami-event-demo={value}
+            title={label}
+            className="absolute inset-0 cursor-pointer"
+          />
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 export function LandingDemo() {
   const t = useTranslations();
   const [selected, setSelected] = useState("grade-overview");
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const stage = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+  const { scrollYProgress } = useScroll({
+    target: stage,
+    offset: ["start end", "center center"],
+  });
+  const scrolled = useTransform(scrollYProgress, [0.2, 1], [0, 1]);
+  const settled = useMotionValue(1);
+  const spread = reduceMotion ? settled : scrolled;
+
+  const onHeight = useCallback(
+    (value: string, height: number) =>
+      setHeights((h) => (h[value] === height ? h : { ...h, [value]: height })),
+    [],
+  );
 
   const demos: Demo[] = [
     {
@@ -35,6 +176,8 @@ export function LandingDemo() {
       icon: <CalculatorIcon className="size-4 text-muted-foreground" />,
     },
   ];
+  const selectedIndex = demos.findIndex((demo) => demo.value === selected);
+  const height = heights[selected];
 
   return (
     <div className="flex flex-col gap-6 w-full">
@@ -63,29 +206,25 @@ export function LandingDemo() {
           ))}
         </div>
       </div>
-      <motion.div layout className="select-none">
-        {selected === "grade-overview" && (
-          <GradeOverview
-            data={MOCKDATA.data}
-            failingData={MOCKDATA.failingData(MOCKDATA.averageData)}
-            passingData={MOCKDATA.passingData(MOCKDATA.averageData)}
-            animate={false}
+      <div
+        ref={stage}
+        style={{ height }}
+        className="grid select-none motion-safe:transition-[height] motion-safe:duration-500 motion-safe:ease-out"
+      >
+        {demos.map((demo, i) => (
+          <HandCard
+            key={demo.value}
+            value={demo.value}
+            label={demo.label}
+            offset={((i - selectedIndex + 4) % 3) - 1}
+            spread={spread}
+            reduceMotion={reduceMotion}
+            maxHeight={height}
+            onSelect={() => setSelected(demo.value)}
+            onHeight={onHeight}
           />
-        )}
-        {selected === "average-overview" && (
-          <AverageOverview
-            data={MOCKDATA.data}
-            averageData={MOCKDATA.averageData}
-            animate={false}
-          />
-        )}
-        {selected === "required-grades" && (
-          <RequiredGrades
-            averageData={MOCKDATA.averageData}
-            showPassingGrades
-          />
-        )}
-      </motion.div>
+        ))}
+      </div>
     </div>
   );
 }

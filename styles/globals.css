@@ -96,3 +96,28 @@
   mask: linear-gradient(rgb(0, 0, 0) 90%, rgba(0, 0, 0, 0) 100%);
   opacity: 1;
 }
+
+.hero-reveal-glow {
+  background: radial-gradient(
+    400px circle at var(--x, 50%) var(--y, 0%),
+    hsl(var(--foreground) / 0.05),
+    transparent 60%
+  );
+}
+
+@keyframes hero-reveal-in {
+  from {
+    transform: translateX(-78%) rotate(-5deg) scale(0.86);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .hero-reveal {
+    animation: hero-reveal-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  }
+
+  .hero-cover {
+    box-shadow: 40px 0 30px 10px hsl(var(--background));
+  }
+}

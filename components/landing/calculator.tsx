@@ -60,6 +60,7 @@ import {
   Check,
   ChevronsUpDown,
   PencilLine,
+  Plus,
   RulerIcon,
   Trash2,
   WeightIcon,
@@ -302,9 +303,11 @@ export function LandingCalculator() {
           )}
           <Button
             type="submit"
+            variant="secondary"
             disabled={rows.length >= 20}
             data-umami-event="Landing Calculator Add Grade"
           >
+            <Plus className="size-4 mr-2" />
             {t("grades.add")}
           </Button>
         </form>

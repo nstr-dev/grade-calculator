@@ -1,34 +1,23 @@
 "use client";
-import { usePreferences } from "@/components/preferences-provider";
-import { SubjectGradeBadge } from "@/components/subject-grade-badge";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import { Highlight } from "@/components/ui/card-stack";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Subject } from "@/db/schema";
-import { useDevice } from "@/lib/hooks/useMediaQuery";
-import { doesGradePass } from "@/lib/services/notAsyncLogic";
-import { round, truncateText } from "@/lib/utils";
-import { Average, AverageWithSubject } from "@/types/types";
-import { Bird, TargetIcon, WeightIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
-import { CardBoard } from "../ui/cardboard";
+import {cn, round, truncateText} from "@/lib/utils";
+import {usePreferences} from "@/components/preferences-provider";
+import {SubjectGradeBadge} from "@/components/subject-grade-badge";
+import {Accordion, AccordionContent, AccordionItem, AccordionTrigger,} from "@/components/ui/accordion";
+import {Button} from "@/components/ui/button";
+import {Highlight} from "@/components/ui/card-stack";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+import {Switch} from "@/components/ui/switch";
+import {Subject} from "@/db/schema";
+import {useDevice} from "@/lib/hooks/useMediaQuery";
+import {doesGradePass} from "@/lib/services/notAsyncLogic";
+import {Average, AverageWithSubject} from "@/types/types";
+import {Bird, TargetIcon, WeightIcon} from "lucide-react";
+import {useTranslations} from "next-intl";
+import {useEffect, useState} from "react";
+import {Alert, AlertDescription, AlertTitle} from "../ui/alert";
+import {Card, CardContent, CardDescription, CardHeader, CardTitle,} from "../ui/card";
+import {CardBoard} from "../ui/cardboard";
 
 function RequiredGradesBody({
   averageData,
@@ -234,10 +223,12 @@ export function RequiredGrades({
   averageData,
   className = "",
   showPassingGrades = false,
+  alwaysOpen = false,
 }: {
   averageData: AverageWithSubject[];
   className?: string;
   showPassingGrades?: boolean;
+  alwaysOpen?: boolean;
 }) {
   const t = useTranslations();
   const [showPassing, setShowPassing] = useState<boolean>(showPassingGrades);
@@ -278,10 +269,17 @@ export function RequiredGrades({
         <Accordion
           type="single"
           className="[&>div]:border-none mt-3"
-          collapsible
+          collapsible={!alwaysOpen}
+          value={alwaysOpen ? "adv-opt" : undefined}
         >
           <AccordionItem value="adv-opt">
-            <AccordionTrigger>
+            <AccordionTrigger
+              disabled={alwaysOpen}
+              className={cn(
+                alwaysOpen &&
+                  "hover:no-underline disabled:cursor-default [&>svg]:hidden",
+              )}
+            >
               {t("required-grades.advanced-options")}
             </AccordionTrigger>
             <AccordionContent className="flex flex-col gap-5">
