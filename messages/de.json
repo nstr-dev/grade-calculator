@@ -85,45 +85,97 @@
     }
   },
   "landing-page": {
-    "about": {
-      "credit-description": "Dieses Projekt verwendet einige Komponenten von <shadcn>shadcn/ui</shadcn> und <aceternity>Aceternity-UI</aceternity>.",
-      "description": "Einige zusätzliche Informationen zu diesem Projekt.",
-      "description-label": "Beschreibung",
-      "short-description": "Dieses Projekt ist ein Notenrechner/Dashboard. Es bietet einige Anpassungsmöglichkeiten; du kannst zum Beispiel die Notenskala selbst definieren. Momentan unterstützt es nur <green>numerische Skalen</green> und keine <red>Buchstabennoten</red>.",
-      "source-code-description": "Du findest den Quellcode dieses Projekts auf GitHub.",
-      "source-code-label": "Quellcode",
-      "source-code-link": "Auf GitHub ansehen",
-      "title": "Über dieses Projekt"
+    "hero": {
+      "title": "Wisse, welche Note du zum Bestehen brauchst",
+      "subtitle": "Gib deine Noten ein und sieh, was du an der nächsten Prüfung brauchst. Melde dich an, um alle Fächer im Blick zu behalten, mit gewichteten Durchschnitten, Diagrammen und jeder numerischen Notenskala.",
+      "cta": "Loslegen",
+      "github": "Auf GitHub ansehen",
+      "legacy": "Kein Konto gewünscht? <link>Nutze die Legacy-Version</link>, die alles in deinem Browser speichert."
     },
-    "demo-card": {
-      "demo-averages": "Durchschnitte",
-      "demo-calculator": "Rechner",
-      "demo-grades": "Noten",
-      "description": "Hier kannst du verschiedene Demos ausprobieren.",
-      "title": "Demo"
+    "calculator": {
+      "default-subject": "Mathematik",
+      "subject": "Fach",
+      "average": "Durchschnitt",
+      "save": "In deinem Konto speichern",
+      "description": "Gib deine Noten ein und sieh, was du an der nächsten Prüfung brauchst.",
+      "grade-range": "Gib eine Note von {min} bis {max} ein",
+      "scale-title": "Notensystem",
+      "scale-description": "Wähle dein Notensystem oder lege ein eigenes fest. Es wird für dein Konto übernommen, wenn du dich anmeldest.",
+      "invalid-scale": "Das Minimum muss kleiner als das Maximum sein, die Bestehensnote dazwischen."
     },
-    "getting-started-about": {
-      "cloud-desc": "Dieser Notenrechner bietet eine <yellow>cloud-synchronisierte</yellow> und eine <yellow>Legacy-Version</yellow>, die alle Daten lokal in deinem Browser speichert.",
-      "cloud-desc-link": "Um die Cloud-Version zu nutzen, musst du dich zuerst anmelden. Um auf die Legacy-Version zuzugreifen, <link>klicke hier</link>.",
-      "title": "Erste Schritte",
-      "to-legacy-long": "Nutze die Legacy-Version",
-      "to-legacy-short": "Legacy",
-      "to-the-app-long": "Weiter zur App",
-      "to-the-app-short": "Zur App"
+    "steps": {
+      "title": "So funktioniert es",
+      "description": "Drei Schritte, keine Tabelle.",
+      "items": {
+        "enter": {
+          "title": "Noten eingeben",
+          "description": "Erfasse jede Note mit ihrer Gewichtung, Fach für Fach."
+        },
+        "see": {
+          "title": "Sehen, was du brauchst",
+          "description": "Die nötige Note für deine nächste Prüfung aktualisiert sich beim Tippen."
+        },
+        "track": {
+          "title": "Den Überblick behalten",
+          "description": "Melde dich an und deine Fächer werden synchronisiert, mit Diagrammen und Übersichten für das ganze Semester."
+        }
+      }
     },
-    "getting-started-tab": {
-      "description": "Du kannst sofort mit dem Notenrechner loslegen",
-      "title": "Erste Schritte"
+    "specs": {
+      "title": "Funktionen",
+      "description": "Alles, was er kann, auf einen Blick.",
+      "rows": {
+        "required": {
+          "label": "Nötige Noten",
+          "value": "Pro Fach, für deine nächste Prüfung"
+        },
+        "averages": {
+          "label": "Durchschnitte",
+          "value": "Gewichtet, pro Fach und insgesamt"
+        },
+        "scale": {
+          "label": "Notenskala",
+          "value": "Jede numerische Skala, höher oder tiefer ist besser"
+        },
+        "subjects": {
+          "label": "Fächer",
+          "value": "Gewichtet, aufteilbar in Teile mit eigener Rundung"
+        },
+        "overviews": {
+          "label": "Übersichten",
+          "value": "Diagramme, genügende und ungenügende Fächer, Fächer zum Wiederholen"
+        },
+        "organization": {
+          "label": "Organisation",
+          "value": "Kategorien pro Schule, archivieren bei Semesterbeginn"
+        },
+        "data": {
+          "label": "Deine Daten",
+          "value": "Import, Export und Löschen mit einem Klick"
+        },
+        "hosting": {
+          "label": "Hosting",
+          "value": "Für dich gehostet oder <link>selbst gehostet mit Docker</link>"
+        },
+        "license": {
+          "label": "Lizenz",
+          "value": "Apache 2.0, <link>Quellcode auf GitHub</link>"
+        }
+      }
     },
-    "open-image": "Bild öffnen",
-    "screenshot-dark-mode": "Screenshot Dunkelmodus",
-    "screenshot-desc": "So sieht der Notenrechner aus.",
-    "screenshot-light-mode": "Screenshot Lichtmodus",
-    "screenshot-title": "Screenshot",
-    "tabs": {
-      "getting-started": "Erste Schritte",
-      "learn-more": "Mehr erfahren"
-    }
+    "demo": {
+      "title": "Die ganze App",
+      "description": "Echte Karten aus der App, mit Beispieldaten.",
+      "grades": "Noten",
+      "averages": "Durchschnitte",
+      "calculator": "Rechner"
+    },
+    "cta": {
+      "title": "Schluss mit Noten von Hand ausrechnen",
+      "description": "Für immer kostenlos und ohne Werbung.",
+      "button": "Loslegen"
+    },
+    "credits": "Dieses Projekt verwendet Komponenten von <shadcn>shadcn/ui</shadcn> und <aceternity>Aceternity UI</aceternity>."
   },
   "onboarding": {
     "advanced-settings": "Erweiterte Einstellungen",
@@ -543,5 +595,16 @@
   "warnings": {
     "irreversible": "Diese Aktion ist unwiderruflich",
     "storage-waste": "Datenspeicher wachsen nicht auf Bäumen."
+  },
+  "landing-import": {
+    "title": "Noten importieren?",
+    "description": "Du hast vor der Anmeldung {count, plural, one {# Note} other {# Noten}} für {subject} eingegeben. In {category} übernehmen?",
+    "mismatch-title": "Deine Noten können nicht importiert werden",
+    "mismatch-description": "Die Noten, die du vor der Anmeldung eingegeben hast, verwenden eine Skala von {min} bis {max}, deine geht von {userMin} bis {userMax}. Sie passen deshalb nicht.",
+    "import": "Importieren",
+    "discard": "Verwerfen",
+    "ok": "OK",
+    "success": "Noten importiert",
+    "error": "Die Noten konnten nicht importiert werden"
   }
 }

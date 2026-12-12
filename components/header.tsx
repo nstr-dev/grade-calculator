@@ -64,20 +64,20 @@ export default function HeaderComponent() {
           alt="Logo"
           className="h-[100%] dark:invert opacity-80 drag-none select-none"
         />
-        <h1
+        <span
           className={
             "hidden md:inline-block xl:inline-block lg:inline-block sm:inline-block text-3xl font-bold text-foreground whitespace-nowrap select-none"
           }
         >
           {t("app.title")}
-        </h1>
-        <h1
+        </span>
+        <span
           className={
             "hidden xs:inline-block  sm:hidden text-3xl font-bold text-foreground whitespace-nowrap select-none"
           }
         >
           {t("app.short-title")}
-        </h1>
+        </span>
       </Link>
       {isMobile ? null : (
         <div className="hidden lg:flex">
