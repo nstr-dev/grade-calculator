@@ -86,7 +86,6 @@
   },
   "landing-page": {
     "hero": {
-      "badge": "Kostenlos und Open Source",
       "title": "Wisse, welche Note du zum Bestehen brauchst",
       "subtitle": "Gib deine Noten ein und sieh, was du an der nächsten Prüfung brauchst. Melde dich an, um alle Fächer im Blick zu behalten, mit gewichteten Durchschnitten, Diagrammen und jeder numerischen Notenskala.",
       "cta": "Loslegen",
@@ -97,29 +96,16 @@
       "default-subject": "Mathematik",
       "subject": "Fach",
       "average": "Durchschnitt",
-      "next-exam": "Nächste Prüfung",
-      "status": {
-        "passing": "Genügend",
-        "failing": "Ungenügend",
-        "empty": "Noch keine Noten"
-      },
-      "need": {
-        "required": "Nötig zum Bestehen",
-        "safe": "Bereits sicher",
-        "unreachable": "{count, plural, one {Plus # weitere Prüfung mit {max}} other {Plus # weitere Prüfungen mit {max}}}"
-      },
-      "grade": "Note",
-      "weight": "Gewichtung",
-      "add": "Note hinzufügen",
-      "remove": "Note entfernen",
-      "next-weight": "Gewichtung nächste Prüfung",
-      "scale": "Skala {min} bis {max}, genügend ab {passing}. Du kannst sie in der App anpassen.",
-      "save": "In deinem Konto speichern"
+      "save": "In deinem Konto speichern",
+      "description": "Gib deine Noten ein und sieh, was du an der nächsten Prüfung brauchst.",
+      "grade-range": "Gib eine Note von {min} bis {max} ein",
+      "scale-title": "Notensystem",
+      "scale-description": "Wähle dein Notensystem oder lege ein eigenes fest. Es wird für dein Konto übernommen, wenn du dich anmeldest.",
+      "invalid-scale": "Das Minimum muss kleiner als das Maximum sein, die Bestehensnote dazwischen."
     },
     "steps": {
       "title": "So funktioniert es",
       "description": "Drei Schritte, keine Tabelle.",
-      "step": "Schritt",
       "items": {
         "enter": {
           "title": "Noten eingeben",
@@ -136,9 +122,8 @@
       }
     },
     "specs": {
-      "title": "Technische Daten",
+      "title": "Funktionen",
       "description": "Alles, was er kann, auf einen Blick.",
-      "model": "Notenrechner",
       "rows": {
         "required": {
           "label": "Nötige Noten",
@@ -175,14 +160,6 @@
         "license": {
           "label": "Lizenz",
           "value": "Apache 2.0, <link>Quellcode auf GitHub</link>"
-        },
-        "no-account": {
-          "label": "Ohne Konto",
-          "value": "<link>Legacy-Version</link>, Daten bleiben in deinem Browser (wird nicht mehr gewartet)"
-        },
-        "price": {
-          "label": "Preis",
-          "value": "Kostenlos, ohne Werbung"
         }
       }
     },

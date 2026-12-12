@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Highlight } from "@/components/ui/card-stack";
 import { useDevice } from "@/lib/hooks/useMediaQuery";
+import { LandingScale, readLandingDraft } from "@/lib/landing-calculator";
 import { PreferencesTranslations } from "@/lib/translationObjects";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -46,6 +47,19 @@ export function Onboarding() {
   };
 
   const [selectedTemplate, setSelectedTemplate] = useState<string>();
+  // Grading scale picked on the landing page; null once checked or replaced.
+  // isDefault only becomes true on the client, after preferences loaded.
+  const [landingScale, setLandingScale] = useState<LandingScale | null>();
+  if (preferences.isDefault && landingScale === undefined) {
+    const scale = readLandingDraft()?.scale ?? null;
+    setLandingScale(scale);
+    if (scale && !selectedTemplate) setSelectedTemplate("custom");
+  }
+
+  const chooseTemplate = (template: string) => {
+    setLandingScale(null);
+    setSelectedTemplate(template);
+  };
 
   if (preferences.isDefault)
     return (
@@ -66,7 +80,7 @@ export function Onboarding() {
             isMobile ? "flex-col" : "flex-row"
           )}
         >
-          <TemplateSelector setSelectedTemplate={setSelectedTemplate} />
+          <TemplateSelector setSelectedTemplate={chooseTemplate} />
           <motion.div
             layout
             transition={{
@@ -90,6 +104,7 @@ export function Onboarding() {
                 <CardContent>
                   <SettingsFormForOnboarding
                     selectedTemplate={selectedTemplate || "percentage"}
+                    initialScale={landingScale ?? undefined}
                     translations={preferencesTranslations}
                   />
                 </CardContent>

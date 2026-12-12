@@ -1,4 +1,5 @@
 "use client";
+import { LandingScale } from "@/lib/landing-calculator";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DefaultValues, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -354,9 +355,13 @@ export function SettingsModalForm({
 export function SettingsFormForOnboarding({
   translations,
   selectedTemplate,
+  initialScale,
 }: {
   translations: PreferencesTranslations;
   selectedTemplate: string;
+  // Scale picked on the landing page before signing up, used until a
+  // template is chosen.
+  initialScale?: LandingScale;
 }) {
   const preferences = usePreferences();
   const preferencesFromTemplate = templates.find(
@@ -373,10 +378,14 @@ export function SettingsFormForOnboarding({
   const defaultValues: DefaultValues<FormValues> = {
     gradeDecimals: 3,
     newEntitySheetShouldStayOpen: false,
-    passingInverse: preferencesFromTemplate?.passingInverse ?? false,
-    passingGrade: preferencesFromTemplate?.passingGrade ?? 50,
-    minimumGrade: preferencesFromTemplate?.minimumGrade ?? 0,
-    maximumGrade: preferencesFromTemplate?.maximumGrade ?? 100,
+    passingInverse:
+      initialScale?.inverse ?? preferencesFromTemplate?.passingInverse ?? false,
+    passingGrade:
+      initialScale?.passing ?? preferencesFromTemplate?.passingGrade ?? 50,
+    minimumGrade:
+      initialScale?.min ?? preferencesFromTemplate?.minimumGrade ?? 0,
+    maximumGrade:
+      initialScale?.max ?? preferencesFromTemplate?.maximumGrade ?? 100,
   } satisfies FormValues;
 
   const FormSchema = z.object({
@@ -417,7 +426,7 @@ export function SettingsFormForOnboarding({
   useEffect(() => {
     form.reset(defaultValues as any);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTemplate]);
+  }, [selectedTemplate, initialScale]);
 
   return (
     <Form {...form}>

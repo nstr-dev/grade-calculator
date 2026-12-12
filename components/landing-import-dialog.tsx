@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   clearLandingDraft,
-  LANDING_SCALE,
+  DEFAULT_LANDING_SCALE,
   LandingDraft,
   readLandingDraft,
 } from "@/lib/landing-calculator";
@@ -21,7 +21,7 @@ import { catchProblem } from "@/lib/problem";
 import { addGrade } from "@/lib/services/grade-service";
 import { getSubjectIdElseAdd } from "@/lib/services/subject-service";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export function LandingImportDialog({
@@ -44,8 +44,14 @@ export function LandingImportDialog({
   // Never true during server rendering, since preferences start out loading.
   const draft: LandingDraft | null =
     ready && !dismissed ? readLandingDraft() : null;
+  const hasGrades = (draft?.grades.length ?? 0) > 0;
 
-  if (!draft || !preferences.preferences || !categoryState.category)
+  // A draft with only a grading scale was applied during onboarding already.
+  useEffect(() => {
+    if (draft && !hasGrades) clearLandingDraft();
+  }, [draft, hasGrades]);
+
+  if (!draft || !hasGrades || !preferences.preferences || !categoryState.category)
     return null;
 
   const { minimumGrade, maximumGrade } = preferences.preferences;
@@ -108,8 +114,8 @@ export function LandingImportDialog({
                   category: category.name ?? "",
                 })
               : t("mismatch-description", {
-                  min: LANDING_SCALE.min,
-                  max: LANDING_SCALE.max,
+                  min: (draft.scale ?? DEFAULT_LANDING_SCALE).min,
+                  max: (draft.scale ?? DEFAULT_LANDING_SCALE).max,
                   userMin: minimumGrade!,
                   userMax: maximumGrade!,
                 })}

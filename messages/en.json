@@ -295,7 +295,6 @@
   },
   "landing-page": {
     "hero": {
-      "badge": "Free and open source",
       "title": "Know the grade you need to pass",
       "subtitle": "Type in your grades and see what you need on your next exam. Sign in to keep track of every subject, with weighted averages, charts and any numeric grading scale.",
       "cta": "Get started",
@@ -306,29 +305,16 @@
       "default-subject": "Maths",
       "subject": "Subject",
       "average": "Average",
-      "next-exam": "Next exam",
-      "status": {
-        "passing": "Passing",
-        "failing": "Failing",
-        "empty": "No grades yet"
-      },
-      "need": {
-        "required": "Needed to pass",
-        "safe": "Already safe",
-        "unreachable": "{count, plural, one {Plus # more exam at {max}} other {Plus # more exams at {max}}}"
-      },
-      "grade": "Grade",
-      "weight": "Weight",
-      "add": "Add grade",
-      "remove": "Remove grade",
-      "next-weight": "Next exam weight",
-      "scale": "Scale {min} to {max}, passing at {passing}. You can change it in the app.",
-      "save": "Save to your account"
+      "save": "Save to your account",
+      "description": "Enter your grades to see what you need on your next exam.",
+      "grade-range": "Enter a grade from {min} to {max}",
+      "scale-title": "Grading scale",
+      "scale-description": "Pick your grading system or set your own. It is used for your account when you sign in.",
+      "invalid-scale": "The minimum must be lower than the maximum, with the passing grade in between."
     },
     "steps": {
       "title": "How it works",
       "description": "Three steps, no spreadsheet.",
-      "step": "Step",
       "items": {
         "enter": {
           "title": "Enter your grades",
@@ -345,9 +331,8 @@
       }
     },
     "specs": {
-      "title": "Specifications",
+      "title": "Features",
       "description": "Everything it does, at a glance.",
-      "model": "Grade Calculator",
       "rows": {
         "required": {
           "label": "Required grades",
@@ -384,14 +369,6 @@
         "license": {
           "label": "License",
           "value": "Apache 2.0, <link>source on GitHub</link>"
-        },
-        "no-account": {
-          "label": "No account",
-          "value": "<link>Legacy version</link>, data stays in your browser (no longer maintained)"
-        },
-        "price": {
-          "label": "Price",
-          "value": "Free, no ads"
         }
       }
     },
