@@ -6,7 +6,6 @@ import { CardSkeleton } from "@/components/cards/card-skeleton";
 import { GradeOverview } from "@/components/cards/grade-overview";
 import { RequiredGrades } from "@/components/cards/required-grades";
 import { useCategory } from "@/components/category-provider";
-import { LandingPage } from "@/components/pages/landing-page";
 import { CardBoard } from "@/components/ui/cardboard";
 import { GradeWithSubject } from "@/db/schema";
 import { useDevice } from "@/lib/hooks/useMediaQuery";
@@ -17,6 +16,7 @@ import {
 } from "@/lib/services/grade-service";
 import { AverageWithSubject } from "@/types/types";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function GradeAverageCalculator() {
@@ -28,6 +28,7 @@ export default function GradeAverageCalculator() {
   const [authLoaded, setAuthLoaded] = useState(false);
   const [allLoaded, setAllLoaded] = useState(false);
   const session = useSession();
+  const router = useRouter();
   const { isMobile, isTablet, isDesktop } = useDevice();
 
   const refreshGrades = async () => {
@@ -134,12 +135,10 @@ export default function GradeAverageCalculator() {
     } else setAllLoaded(false);
   }, [categoryState, authLoaded]);
 
-  if (session.status === "unauthenticated")
-    return (
-      <div>
-        <LandingPage />
-      </div>
-    );
+  useEffect(() => {
+    if (session.status === "unauthenticated")
+      router.replace("/login?callbackUrl=/home");
+  }, [session.status, router]);
 
   if (allLoaded)
     return gradeData.length > 0 ? (

@@ -55,8 +55,17 @@ export function SignInPageComponent() {
   }, []);
 
   useEffect(() => {
-    if (session.status === "authenticated") router.push("/");
-  }, [session, router]);
+    if (session.status !== "authenticated") return;
+    const target = new URL(
+      params.get("callbackUrl") ?? "/home",
+      window.location.origin
+    );
+    router.push(
+      target.origin === window.location.origin
+        ? target.pathname + target.search
+        : "/home"
+    );
+  }, [session, router, params]);
 
   useEffect(() => {
     if (

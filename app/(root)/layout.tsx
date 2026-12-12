@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     telephone: false,
   },
   description:
-    "This grade calculator/dashboard features different tools to get an overview of your grades and calculate your average grades for your subjects. It supports any numeric grading system and can calculate weighted averages. It also features a dark mode and is fully responsive. Everything is synced with your favorite service. There is also a legacy version, which saves data exclusively in your browser and does not require an account.",
+    "Free, open-source grade calculator. Track your grades, calculate weighted averages and see the grade you need to pass, with any numeric grading scale.",
   keywords: [
     "grade",
     "calculator",
@@ -63,8 +63,6 @@ export const metadata: Metadata = {
     "passing",
     "failing",
     "required",
-    "grades",
-    "weighted",
     "overview",
     "average grade",
     "grade average",
@@ -83,6 +81,8 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
   },
   openGraph: {
+    type: "website",
+    siteName: "Grade Calculator",
     images: [
       {
         url: "/og-image.png",
@@ -91,6 +91,10 @@ export const metadata: Metadata = {
         alt: "Grade Calculator",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og-image.png"],
   },
   robots: "index, follow",
 };

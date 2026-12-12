@@ -3,7 +3,7 @@
   "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",
-  "start_url": "/",
+  "start_url": "/home",
   "name": "Grade Calculator",
   "short_name": "Grades",
   "description": "This grade calculator features different tools to get an overview of your grades and calculate your average grades for your subjects.",
@@ -166,7 +166,7 @@
   "shortcuts": [
     {
       "name": "Home",
-      "url": "/"
+      "url": "/home"
     },
     {
       "name": "Dashboard View",
