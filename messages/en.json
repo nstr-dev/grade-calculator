@@ -374,7 +374,7 @@
     },
     "demo": {
       "title": "The full app",
-      "description": "Real cards from the app, running on sample data.",
+      "description": "The same cards you will see in the app, filled with example grades.",
       "grades": "Grades",
       "averages": "Averages",
       "calculator": "Calculator"

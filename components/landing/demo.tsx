@@ -5,11 +5,12 @@ import { RequiredGrades } from "@/components/cards/required-grades";
 import { cn } from "@/lib/utils";
 import { MOCKDATA } from "@/mockdata-export";
 import {
+  animate,
   motion,
   MotionValue,
   useMotionValue,
   useReducedMotion,
-  useScroll,
+  useInView,
   useSpring,
   useTransform,
 } from "framer-motion";
@@ -104,8 +105,8 @@ function HandCard({
     <motion.div
       style={{ x, y, rotate, scale, opacity }}
       className={cn(
-        "self-start [grid-area:1/1]",
-        front ? "z-10" : "z-0 max-lg:hidden",
+        "self-start will-change-transform [grid-area:1/1]",
+        front ? "z-[1]" : "z-0 max-lg:hidden",
       )}
     >
       <div
@@ -145,13 +146,21 @@ export function LandingDemo() {
   const [heights, setHeights] = useState<Record<string, number>>({});
   const stage = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
-  const { scrollYProgress } = useScroll({
-    target: stage,
-    offset: ["start end", "center center"],
-  });
-  const scrolled = useTransform(scrollYProgress, [0.2, 1], [0, 1]);
-  const settled = useMotionValue(1);
-  const spread = reduceMotion ? settled : scrolled;
+  const inView = useInView(stage, { once: true, amount: 0.35 });
+  const spread = useMotionValue(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduceMotion) {
+      spread.jump(1);
+      return;
+    }
+    const controls = animate(spread, 1, {
+      duration: 1.1,
+      ease: [0.22, 1, 0.36, 1],
+    });
+    return () => controls.stop();
+  }, [inView, reduceMotion, spread]);
 
   const onHeight = useCallback(
     (value: string, height: number) =>

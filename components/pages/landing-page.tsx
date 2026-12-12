@@ -70,7 +70,7 @@ export function LandingPage() {
   return (
     <div className="w-full flex flex-col items-center overflow-x-clip">
       <section className="mx-auto grid w-full max-w-6xl items-start gap-x-12 gap-y-8 px-6 pt-8 pb-16 lg:grid-cols-[1fr_1.1fr] lg:grid-rows-[auto_1fr] lg:pt-16">
-        <div className="hero-cover relative z-10 flex flex-col items-center bg-background text-center lg:items-start lg:text-left lg:pt-5">
+        <div className="hero-cover relative z-[1] flex flex-col items-center bg-background text-center lg:items-start lg:text-left lg:pt-5">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
             {t("hero.title")}
           </h1>
@@ -108,7 +108,7 @@ export function LandingPage() {
         <HeroReveal className="w-full max-w-xl justify-self-center lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <LandingCalculator />
         </HeroReveal>
-        <Card className="relative z-10 w-full max-w-xl justify-self-center lg:max-w-none">
+        <Card className="relative z-[1] w-full max-w-xl justify-self-center lg:max-w-none">
           <CardHeader>
             <CardTitle className="text-xl">{t("steps.title")}</CardTitle>
             <CardDescription>{t("steps.description")}</CardDescription>

@@ -165,7 +165,7 @@
     },
     "demo": {
       "title": "Die ganze App",
-      "description": "Echte Karten aus der App, mit Beispieldaten.",
+      "description": "Dieselben Karten wie in der App, mit Beispielnoten gefüllt.",
       "grades": "Noten",
       "averages": "Durchschnitte",
       "calculator": "Rechner"
