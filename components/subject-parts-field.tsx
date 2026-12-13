@@ -348,6 +348,7 @@ function PartList({
           gradeCount={
             parts[index]?.id ? gradeCountByPart[parts[index].id!] ?? 0 : 0
           }
+          gradeCountByPart={gradeCountByPart}
         />
       ))}
 
@@ -390,6 +391,7 @@ function PartRow({
   onRemove,
   onChildRemoved,
   gradeCount,
+  gradeCountByPart,
 }: Readonly<{
   control: any;
   setValue: (name: any, value: any, options?: any) => void;
@@ -399,6 +401,7 @@ function PartRow({
   onRemove: () => void;
   onChildRemoved: () => void;
   gradeCount: number;
+  gradeCountByPart: Record<number, number>;
 }>) {
   const t = useTranslations();
   const isAuto = !!part?.auto;
@@ -505,6 +508,12 @@ function PartRow({
         </Button>
       </div>
 
+      {!isGroup && (
+        <p className="-mt-1 text-xs text-muted-foreground">
+          {t("subjects.parts.holds", { count: gradeCount })}
+        </p>
+      )}
+
       <div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2 min-h-8">
         {!isGroup && (
           <FormField
@@ -581,6 +590,7 @@ function PartRow({
             setValue(`${name}.moveGradesTo`, 0);
             onChildRemoved();
           }}
+          gradeCountByPart={gradeCountByPart}
         />
       )}
 
