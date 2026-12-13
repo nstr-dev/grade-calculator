@@ -1,5 +1,5 @@
 "use client";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { Button } from "@/components/ui/button";
 import { Highlight } from "@/components/ui/card-stack";
 import {
@@ -28,13 +28,13 @@ import { MediaQueries, useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { catchProblem } from "@/lib/problem";
 import { getArchiveCount } from "@/lib/services/archive-service";
 import {
-  archiveCategory,
+  archiveGradebook,
   prepareDataForExport,
 } from "@/lib/services/export-service";
 import { exportToJSONFile } from "@/lib/services/notAsyncLogic";
 import {
-  clearUserGradesByCategory,
-  clearUserSubjectsGradesByCategory,
+  clearUserGradesByGradebook,
+  clearUserSubjectsGradesByGradebook,
 } from "@/lib/services/user-service";
 import { CalendarPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -52,7 +52,7 @@ export const NewSemesterButton = ({
   const [exportData, setExportData] = useState<boolean>(true);
   const [archiveData, setArchiveData] = useState<boolean>(true);
   const [currentArchiveCount, setCurrentArchiveCount] = useState<number>(0);
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
 
   const isDesktop = useMediaQuery(MediaQueries.xxl);
   const isTablet = useMediaQuery(MediaQueries.xl) && !isDesktop;
@@ -79,17 +79,17 @@ export const NewSemesterButton = ({
   const handleSubmit = async () => {
     try {
       const data = await prepareDataForExport(
-        categoryState.category?.name ?? "",
-        categoryState.category?.id
+        gradebookState.gradebook?.name ?? "",
+        gradebookState.gradebook?.id
       );
-      if (exportData) exportToJSONFile(data, categoryState.category?.name);
+      if (exportData) exportToJSONFile(data, gradebookState.gradebook?.name);
       if (archiveData) {
-        await archiveCategory(data);
+        await archiveGradebook(data);
       }
       if (!keepSubjects)
-        await clearUserSubjectsGradesByCategory(categoryState.category?.id!);
+        await clearUserSubjectsGradesByGradebook(gradebookState.gradebook?.id!);
       if (!keepGrades && keepSubjects)
-        await clearUserGradesByCategory(categoryState.category?.id!);
+        await clearUserGradesByGradebook(gradebookState.gradebook?.id!);
     } finally {
       setIsOpen(false);
       window.location.reload();

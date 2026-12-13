@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { DefaultValues, useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { usePreferences } from "@/components/preferences-provider";
 import { Button } from "@/components/ui/button";
 import { Highlight } from "@/components/ui/card-stack";
@@ -19,7 +19,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { catchProblem } from "@/lib/problem";
-import { setSubjectParts } from "@/lib/services/subject-part-service";
+import { setSubjectCategories } from "@/lib/services/subject-category-service";
 import { quickCreateSubject } from "@/lib/services/subject-service";
 import { addSubjectToast } from "@/lib/toasts";
 import { useTranslations } from "next-intl";
@@ -27,10 +27,10 @@ import { useState } from "react";
 import { Asterisk } from "./ui/asterisk";
 import { SubjectRoundingField } from "@/components/rounding-select";
 import {
-  SubjectPartFormValue,
-  SubjectPartsField,
-  subjectPartsSchema,
-} from "./subject-parts-field";
+  SubjectCategoryFormValue,
+  SubjectCategoriesField,
+  subjectCategoriesSchema,
+} from "./subject-categories-field";
 import { Input } from "./ui/input";
 
 export function CreateSubjectForm({
@@ -43,13 +43,13 @@ export function CreateSubjectForm({
   const t = useTranslations();
   const preferences = usePreferences().preferences!;
   const [submitting, setSubmitting] = useState(false);
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
 
   type FormValues = {
     subject: string;
     showInOverview: boolean;
     rounding: number | null;
-    parts: SubjectPartFormValue[];
+    categories: SubjectCategoryFormValue[];
   };
 
   const FormSchema = z.object({
@@ -63,14 +63,14 @@ export function CreateSubjectForm({
       .max(255),
     showInOverview: z.boolean().default(true),
     rounding: z.number().positive().nullable().default(null),
-    parts: subjectPartsSchema(t).default([]),
+    categories: subjectCategoriesSchema(t).default([]),
   });
 
   const defaultValues: DefaultValues<FormValues> = {
     subject: "",
     showInOverview: true,
     rounding: null,
-    parts: [],
+    categories: [],
   };
 
   const form = useForm<
@@ -91,7 +91,7 @@ export function CreateSubjectForm({
         await quickCreateSubject(
           subject,
           weight,
-          categoryState.category?.id,
+          gradebookState.gradebook?.id,
           data.rounding
         ),
         true
@@ -100,8 +100,8 @@ export function CreateSubjectForm({
       form.reset(defaultValues);
       form.setFocus("subject");
 
-      if (insertedId && data.parts.length > 0) {
-        catchProblem(await setSubjectParts(insertedId, data.parts), true);
+      if (insertedId && data.categories.length > 0) {
+        catchProblem(await setSubjectCategories(insertedId, data.categories), true);
       }
 
       if (insertedId) {
@@ -169,7 +169,7 @@ export function CreateSubjectForm({
 
         <SubjectRoundingField control={form.control} />
 
-        <SubjectPartsField control={form.control} setValue={form.setValue} />
+        <SubjectCategoriesField control={form.control} setValue={form.setValue} />
 
         <Button
           data-umami-event="Create Subject"

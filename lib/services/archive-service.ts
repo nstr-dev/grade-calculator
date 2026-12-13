@@ -58,7 +58,7 @@ export async function getArchiveCount(): Promise<number | Problem> {
 
 export async function insertArchivedata(
   data: string,
-  category: string
+  gradebook: string
 ): Promise<ArchiveData | Problem> {
   try {
     const userId = await getUserId();
@@ -69,7 +69,7 @@ export async function insertArchivedata(
     logger.info(
       "Inserting compressed archive data=" + data + " for user=" + userId
     );
-    return await insertArchivedataIntoDb(data, category, userId);
+    return await insertArchivedataIntoDb(data, gradebook, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,

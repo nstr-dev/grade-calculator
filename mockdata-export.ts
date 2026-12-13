@@ -16,8 +16,8 @@ export const MOCKDATA: {
         description: "Trigonometry",
         weight: 1,
         date: new Date("2024-09-09T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 4,
+        gradebook_fk: 0,
+        category_fk: 4,
         userId: "0",
       },
       subjects: {
@@ -25,10 +25,10 @@ export const MOCKDATA: {
         name: "Maths",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 4,
         name: "Exams",
         weight: 70,
@@ -49,8 +49,8 @@ export const MOCKDATA: {
         description: "Statistics I",
         weight: 1,
         date: new Date("2024-08-21T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 5,
+        gradebook_fk: 0,
+        category_fk: 5,
         userId: "0",
       },
       subjects: {
@@ -58,10 +58,10 @@ export const MOCKDATA: {
         name: "Maths",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 5,
         name: "Homework",
         weight: 30,
@@ -82,8 +82,8 @@ export const MOCKDATA: {
         description: "Calculus",
         weight: 2,
         date: new Date("2024-09-21T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 4,
+        gradebook_fk: 0,
+        category_fk: 4,
         userId: "0",
       },
       subjects: {
@@ -91,10 +91,10 @@ export const MOCKDATA: {
         name: "Maths",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 4,
         name: "Exams",
         weight: 70,
@@ -115,8 +115,8 @@ export const MOCKDATA: {
         description: "Poetry Analysis",
         weight: 1,
         date: new Date("2024-09-02T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: null,
+        gradebook_fk: 0,
+        category_fk: null,
         userId: "0",
       },
       subjects: {
@@ -124,10 +124,10 @@ export const MOCKDATA: {
         name: "English",
         weight: 1,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: null,
+      subject_categories: null,
     },
     {
       grades: {
@@ -137,8 +137,8 @@ export const MOCKDATA: {
         description: "Grammar Unit 8",
         weight: 1,
         date: new Date("2024-09-23T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: null,
+        gradebook_fk: 0,
+        category_fk: null,
         userId: "0",
       },
       subjects: {
@@ -146,10 +146,10 @@ export const MOCKDATA: {
         name: "English",
         weight: 1,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: null,
+      subject_categories: null,
     },
     {
       grades: {
@@ -159,8 +159,8 @@ export const MOCKDATA: {
         description: 'Essay "Pollution"',
         weight: 1,
         date: new Date("2024-08-25T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: null,
+        gradebook_fk: 0,
+        category_fk: null,
         userId: "0",
       },
       subjects: {
@@ -168,10 +168,10 @@ export const MOCKDATA: {
         name: "English",
         weight: 1,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: null,
+      subject_categories: null,
     },
     {
       grades: {
@@ -181,8 +181,8 @@ export const MOCKDATA: {
         description: "Fitness Test",
         weight: 1,
         date: new Date("2024-09-16T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: null,
+        gradebook_fk: 0,
+        category_fk: null,
         userId: "0",
       },
       subjects: {
@@ -190,10 +190,10 @@ export const MOCKDATA: {
         name: "PE",
         weight: 0,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: null,
+      subject_categories: null,
     },
     {
       grades: {
@@ -203,8 +203,8 @@ export const MOCKDATA: {
         description: "20 Minutes Run",
         weight: 1,
         date: new Date("2024-09-14T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: null,
+        gradebook_fk: 0,
+        category_fk: null,
         userId: "0",
       },
       subjects: {
@@ -212,10 +212,10 @@ export const MOCKDATA: {
         name: "PE",
         weight: 0,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: null,
+      subject_categories: null,
     },
     {
       grades: {
@@ -225,8 +225,8 @@ export const MOCKDATA: {
         description: "Fiscal Policy",
         weight: 0.75,
         date: new Date("2024-09-16T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 2,
+        gradebook_fk: 0,
+        category_fk: 2,
         userId: "0",
       },
       subjects: {
@@ -234,10 +234,10 @@ export const MOCKDATA: {
         name: "Economy",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 2,
         name: "Project",
         weight: 40,
@@ -258,8 +258,8 @@ export const MOCKDATA: {
         description: "International trade",
         weight: 1,
         date: new Date("2024-09-24T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 1,
+        gradebook_fk: 0,
+        category_fk: 1,
         userId: "0",
       },
       subjects: {
@@ -267,10 +267,10 @@ export const MOCKDATA: {
         name: "Economy",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 1,
         name: "Exams",
         weight: 40,
@@ -291,8 +291,8 @@ export const MOCKDATA: {
         description: "Inflation",
         weight: 1,
         date: new Date("2024-09-13T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 1,
+        gradebook_fk: 0,
+        category_fk: 1,
         userId: "0",
       },
       subjects: {
@@ -300,10 +300,10 @@ export const MOCKDATA: {
         name: "Economy",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 1,
         name: "Exams",
         weight: 40,
@@ -324,8 +324,8 @@ export const MOCKDATA: {
         description: "Mechanics",
         weight: 1,
         date: new Date("2024-08-31T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 6,
+        gradebook_fk: 0,
+        category_fk: 6,
         userId: "0",
       },
       subjects: {
@@ -333,10 +333,10 @@ export const MOCKDATA: {
         name: "Physics",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 6,
         name: "Theory",
         weight: 60,
@@ -357,8 +357,8 @@ export const MOCKDATA: {
         description: "Dynamics",
         weight: 1,
         date: new Date("2024-09-13T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 6,
+        gradebook_fk: 0,
+        category_fk: 6,
         userId: "0",
       },
       subjects: {
@@ -366,10 +366,10 @@ export const MOCKDATA: {
         name: "Physics",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 6,
         name: "Theory",
         weight: 60,
@@ -390,8 +390,8 @@ export const MOCKDATA: {
         description: "Energy",
         weight: 1,
         date: new Date("2024-09-24T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 8,
+        gradebook_fk: 0,
+        category_fk: 8,
         userId: "0",
       },
       subjects: {
@@ -399,10 +399,10 @@ export const MOCKDATA: {
         name: "Physics",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 8,
         name: "Lab reports",
         weight: 50,
@@ -423,8 +423,8 @@ export const MOCKDATA: {
         description: "Statics",
         weight: 1,
         date: new Date("2024-09-19T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: 9,
+        gradebook_fk: 0,
+        category_fk: 9,
         userId: "0",
       },
       subjects: {
@@ -432,10 +432,10 @@ export const MOCKDATA: {
         name: "Physics",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: {
+      subject_categories: {
         id: 9,
         name: "Lab exam",
         weight: 50,
@@ -456,8 +456,8 @@ export const MOCKDATA: {
         description: "Pop quiz",
         weight: 1,
         date: new Date("2024-09-03T22:00:00.000Z"),
-        category_fk: 0,
-        part_fk: null,
+        gradebook_fk: 0,
+        category_fk: null,
         userId: "0",
       },
       subjects: {
@@ -465,10 +465,10 @@ export const MOCKDATA: {
         name: "Economy",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      subject_parts: null,
+      subject_categories: null,
     },
   ],
   averageData: [
@@ -481,9 +481,9 @@ export const MOCKDATA: {
         gradeWeightedAmount: 2.75,
         gradeSum: 164,
         gradeWeightedSum: 159.5,
-        partAverages: [
+        categoryAverages: [
           {
-            partId: 1,
+            categoryId: 1,
             parentId: null,
             name: "Exams",
             weight: 40,
@@ -494,7 +494,7 @@ export const MOCKDATA: {
             gradeAmount: 2,
           },
           {
-            partId: 2,
+            categoryId: 2,
             parentId: null,
             name: "Project",
             weight: 40,
@@ -505,7 +505,7 @@ export const MOCKDATA: {
             gradeAmount: 1,
           },
           {
-            partId: 3,
+            categoryId: 3,
             parentId: null,
             name: "Presentation",
             weight: 20,
@@ -524,10 +524,10 @@ export const MOCKDATA: {
         name: "Economy",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      partCount: 3,
+      categoryCount: 3,
     },
     {
       average: {
@@ -545,7 +545,7 @@ export const MOCKDATA: {
         name: "English",
         weight: 1,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
     },
@@ -558,9 +558,9 @@ export const MOCKDATA: {
         gradeWeightedAmount: 4,
         gradeSum: 192,
         gradeWeightedSum: 256,
-        partAverages: [
+        categoryAverages: [
           {
-            partId: 4,
+            categoryId: 4,
             parentId: null,
             name: "Exams",
             weight: 70,
@@ -571,7 +571,7 @@ export const MOCKDATA: {
             gradeAmount: 2,
           },
           {
-            partId: 5,
+            categoryId: 5,
             parentId: null,
             name: "Homework",
             weight: 30,
@@ -590,10 +590,10 @@ export const MOCKDATA: {
         name: "Maths",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      partCount: 2,
+      categoryCount: 2,
     },
     {
       average: {
@@ -611,7 +611,7 @@ export const MOCKDATA: {
         name: "PE",
         weight: 0,
         rounding: null,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
     },
@@ -624,9 +624,9 @@ export const MOCKDATA: {
         gradeWeightedAmount: 4,
         gradeSum: 251,
         gradeWeightedSum: 248,
-        partAverages: [
+        categoryAverages: [
           {
-            partId: 6,
+            categoryId: 6,
             parentId: null,
             name: "Theory",
             weight: 60,
@@ -637,7 +637,7 @@ export const MOCKDATA: {
             gradeAmount: 2,
           },
           {
-            partId: 7,
+            categoryId: 7,
             parentId: null,
             name: "Lab reports + Lab exam",
             weight: 40,
@@ -648,7 +648,7 @@ export const MOCKDATA: {
             gradeAmount: 2,
             children: [
               {
-                partId: 8,
+                categoryId: 8,
                 parentId: 7,
                 name: "Lab reports",
                 weight: 50,
@@ -659,7 +659,7 @@ export const MOCKDATA: {
                 gradeAmount: 1,
               },
               {
-                partId: 9,
+                categoryId: 9,
                 parentId: 7,
                 name: "Lab exam",
                 weight: 50,
@@ -680,10 +680,10 @@ export const MOCKDATA: {
         name: "Physics",
         weight: 1,
         rounding: 1,
-        category_fk: 0,
+        gradebook_fk: 0,
         userId: "0",
       },
-      partCount: 3,
+      categoryCount: 3,
     },
   ],
   failingData: (data: AverageWithSubject[]) =>

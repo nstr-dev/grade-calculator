@@ -51,14 +51,14 @@ export async function clearUserSubjectsGradesFromDb(
   return result;
 }
 
-export async function clearUserSubjectsGradesByCategoryFromDb(
+export async function clearUserSubjectsGradesByGradebookFromDb(
   userId: string,
-  categoryId: number
+  gradebookId: number
 ): Promise<Subject[]> {
   const result = await db
     .delete(subjects)
     .where(
-      and(eq(subjects.userId, userId), eq(subjects.category_fk, categoryId))
+      and(eq(subjects.userId, userId), eq(subjects.gradebook_fk, gradebookId))
     )
     .returning()
     .execute();
@@ -74,13 +74,13 @@ export async function clearUserGradesFromDb(userId: string): Promise<Grade[]> {
   return result;
 }
 
-export async function clearUserGradesByCategoryFromDb(
+export async function clearUserGradesByGradebookFromDb(
   userId: string,
-  categoryId: number
+  gradebookId: number
 ): Promise<Grade[]> {
   const result = await db
     .delete(grades)
-    .where(and(eq(grades.userId, userId), eq(grades.category_fk, categoryId)))
+    .where(and(eq(grades.userId, userId), eq(grades.gradebook_fk, gradebookId)))
     .returning()
     .execute();
   return result;

@@ -1,9 +1,9 @@
 "use client";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { Button } from "@/components/ui/button";
 import {
-  clearUserGradesByCategory,
-  clearUserSubjectsGradesByCategory,
+  clearUserGradesByGradebook,
+  clearUserSubjectsGradesByGradebook,
 } from "@/lib/services/user-service";
 import { ClearDataTranslations } from "@/lib/translationObjects";
 import { useSession } from "next-auth/react";
@@ -26,14 +26,14 @@ export function ClearDataButton({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
 
   function clearData() {
-    clearUserSubjectsGradesByCategory(categoryState.category?.id!);
+    clearUserSubjectsGradesByGradebook(gradebookState.gradebook?.id!);
     window.location.reload();
   }
   function clearGrades() {
-    clearUserGradesByCategory(categoryState.category?.id!);
+    clearUserGradesByGradebook(gradebookState.gradebook?.id!);
     window.location.reload();
   }
   const session = useSession();

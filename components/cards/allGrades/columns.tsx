@@ -49,13 +49,13 @@ export function columns(
       },
       cell: ({ row }) => {
         let subject: string = row.original.subjects.name!;
-        let partName = row.original.subject_parts?.name;
+        let categoryName = row.original.subject_categories?.name;
         let maxLength = isMobile ? 16 : 20;
         let truncated: boolean = truncateText(subject, maxLength).truncated;
         let truncatedSubject: string = truncateText(subject, maxLength).text;
-        let part = partName && (
+        let category = categoryName && (
           <p className="text-xs text-muted-foreground">
-            {truncateText(partName, maxLength).text}
+            {truncateText(categoryName, maxLength).text}
           </p>
         );
 
@@ -69,7 +69,7 @@ export function columns(
               <span className="underline-offset-4 group-hover:underline">
                 {truncatedSubject}
               </span>
-              {part}
+              {category}
             </Link>
           );
         }
@@ -79,12 +79,12 @@ export function columns(
             <Popover>
               <PopoverTrigger className="text-left ml-2 text-wrap break-words max-w-40">
                 {truncatedSubject}
-                {part}
+                {category}
               </PopoverTrigger>
               <PopoverContent className="w-fit max-w-80 text-wrap break-words">
                 <p>{subject}</p>
-                {partName && (
-                  <p className="text-sm text-muted-foreground">{partName}</p>
+                {categoryName && (
+                  <p className="text-sm text-muted-foreground">{categoryName}</p>
                 )}
               </PopoverContent>
             </Popover>
@@ -93,7 +93,7 @@ export function columns(
         return (
           <div className="ml-2">
             <p>{subject}</p>
-            {part}
+            {category}
           </div>
         );
       },

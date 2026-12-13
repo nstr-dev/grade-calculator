@@ -1,5 +1,5 @@
 "use client";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -16,7 +16,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { LoadingSpinner } from "@/components/ui/spinner";
-import { Category } from "@/db/schema";
+import { Gradebook } from "@/db/schema";
 import { cn, truncateText } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useSession } from "next-auth/react";
@@ -24,8 +24,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { isMobile } from "react-device-detect";
 
-export function CategoryComboBox({ className }: { className?: string }) {
-  const categoryState = useCategory();
+export function GradebookComboBox({ className }: { className?: string }) {
+  const gradebookState = useGradebook();
   const [open, setOpen] = useState(false);
   const session = useSession();
   const isDesktop = !isMobile;
@@ -40,20 +40,20 @@ export function CategoryComboBox({ className }: { className?: string }) {
             variant="outline"
             className={cn("w-[150px] justify-between", className)}
           >
-            {categoryState.loading ? (
+            {gradebookState.loading ? (
               <LoadingSpinner />
             ) : (
-              truncateText(categoryState.category?.name ?? "", 20).text
+              truncateText(gradebookState.gradebook?.name ?? "", 20).text
             )}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[200px] p-0" align="start">
-          <CategoryList
-            selected={categoryState.category}
-            categories={categoryState.categories}
+          <GradebookList
+            selected={gradebookState.gradebook}
+            gradebooks={gradebookState.gradebooks}
             setOpen={setOpen}
-            setSelectedCategory={categoryState.setCategory}
+            setSelectedGradebook={gradebookState.setGradebook}
           />
         </PopoverContent>
       </Popover>
@@ -67,21 +67,21 @@ export function CategoryComboBox({ className }: { className?: string }) {
         className={cn("w-[150px] justify-between", className)}
       >
         <Button variant="outline">
-          {categoryState.loading ? (
+          {gradebookState.loading ? (
             <LoadingSpinner />
           ) : (
-            truncateText(categoryState.category?.name ?? "", 15).text
+            truncateText(gradebookState.gradebook?.name ?? "", 15).text
           )}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </DrawerTrigger>
       <DrawerContent>
         <div className="mt-4 border-t">
-          <CategoryList
-            selected={categoryState.category}
-            categories={categoryState.categories}
+          <GradebookList
+            selected={gradebookState.gradebook}
+            gradebooks={gradebookState.gradebooks}
             setOpen={setOpen}
-            setSelectedCategory={categoryState.setCategory}
+            setSelectedGradebook={gradebookState.setGradebook}
           />
         </div>
       </DrawerContent>
@@ -89,46 +89,46 @@ export function CategoryComboBox({ className }: { className?: string }) {
   );
 }
 
-function CategoryList({
-  categories,
+function GradebookList({
+  gradebooks,
   selected,
   setOpen,
-  setSelectedCategory: setSelectedCategory,
+  setSelectedGradebook: setSelectedGradebook,
 }: {
-  categories: Category[];
-  selected: Category | undefined;
+  gradebooks: Gradebook[];
+  selected: Gradebook | undefined;
   setOpen: (open: boolean) => void;
-  setSelectedCategory: (category: Category) => void;
+  setSelectedGradebook: (gradebook: Gradebook) => void;
 }) {
   const t = useTranslations();
-  const sortedCategories = () => {
-    return categories.sort((a, b) => {
+  const sortedGradebooks = () => {
+    return gradebooks.sort((a, b) => {
       return a.name!.localeCompare(b.name!);
     });
   };
   return (
     <Command>
-      <CommandInput placeholder={t("filters.filter-by-category")} />
+      <CommandInput placeholder={t("filters.filter-by-gradebook")} />
       <CommandList>
         <CommandEmpty>{t("errors.no-results")}</CommandEmpty>
         <CommandGroup>
-          {sortedCategories().map((category) => (
+          {sortedGradebooks().map((gradebook) => (
             <CommandItem
-              key={category.name}
-              value={category.name ?? ""}
+              key={gradebook.name}
+              value={gradebook.name ?? ""}
               onSelect={() => {
-                setSelectedCategory(category);
+                setSelectedGradebook(gradebook);
                 setOpen(false);
               }}
             >
               <Check
                 className={cn(
                   "mr-2 h-4 w-4",
-                  category.id === selected?.id ? "opacity-100" : "opacity-0"
+                  gradebook.id === selected?.id ? "opacity-100" : "opacity-0"
                 )}
               />
 
-              {truncateText(category.name ?? "", 15).text}
+              {truncateText(gradebook.name ?? "", 15).text}
             </CommandItem>
           ))}
         </CommandGroup>

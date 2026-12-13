@@ -2,8 +2,8 @@ import { Subject } from "@/db/schema";
 
 export type Empty = undefined | null;
 
-export type PartAverage = {
-  partId: number,
+export type CategoryAverage = {
+  categoryId: number,
   parentId: number | Empty,
   name: string,
   weight: number,
@@ -12,7 +12,7 @@ export type PartAverage = {
   average: number | Empty,
   rounding: number | Empty,
   gradeAmount: number,
-  children?: PartAverage[],
+  children?: CategoryAverage[],
 }
 
 export type Average = {
@@ -24,12 +24,12 @@ export type Average = {
   gradeSum: number | Empty,
   gradeWeightedSum: number | Empty,
   passing: boolean | Empty,
-  partAverages?: PartAverage[],
+  categoryAverages?: CategoryAverage[],
   unassignedGradeAmount?: number,
 }
 
 export type AverageWithSubject = {
   subject: Subject,
   average?: Average | Empty,
-  partCount?: number,
+  categoryCount?: number,
 }

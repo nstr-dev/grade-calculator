@@ -52,7 +52,7 @@ export function columns(
           isMobile ? 16 : 20
         ).text;
 
-        const partCount = row.original.partCount ?? 0;
+        const categoryCount = row.original.categoryCount ?? 0;
 
         return (
           <div className="flex items-center gap-1">
@@ -72,9 +72,9 @@ export function columns(
               >
                 {truncatedSubject}
               </Link>
-              {partCount > 0 && (
+              {categoryCount > 0 && (
                 <span className="text-xs text-muted-foreground">
-                  {translations.subjects.partCount(partCount)}
+                  {translations.subjects.categoryCount(categoryCount)}
                 </span>
               )}
             </div>

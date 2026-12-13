@@ -5,7 +5,7 @@ import { DefaultValues, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { AccountSection } from "@/components/account-section";
-import { CategoryGroup } from "@/components/category-group";
+import { GradebookGroup } from "@/components/gradebook-group";
 import { ClearDataButton } from "@/components/clear-data-button";
 import { ImportExportButton } from "@/components/import-export-button";
 import { LanguageGroup } from "@/components/language-selection";
@@ -678,9 +678,9 @@ export function SettingsModal({
             <Separator />
             <div className="my-5 flex flex-col gap-2">
               <SheetDescription>
-                {t("categories.manage.description")}
+                {t("gradebooks.manage.description")}
               </SheetDescription>
-              <CategoryGroup />
+              <GradebookGroup />
             </div>
             <Separator />
 
@@ -697,7 +697,7 @@ export function SettingsModal({
                     className="hover:text-red-400 flex-shrink-0 flex flex-row gap-2 w-full"
                   >
                     <Trash2 className="size-4 text-inherit" />
-                    {t("categories.delete-data")}
+                    {t("gradebooks.delete-data")}
                   </Button>
                 </ClearDataButton>
                 <NewSemesterButton expanded />

@@ -26,18 +26,18 @@ function weightedMean(grades) {
   };
 }
 
-function computeAverage(grades, parts, subjectRounding) {
+function computeAverage(grades, categories, subjectRounding) {
   const children = (parentId) =>
-    parts.filter((part) => (part.parent_fk ?? null) === parentId);
-  const parentIds = new Set(parts.map((part) => part.parent_fk));
+    categories.filter((category) => (category.parent_fk ?? null) === parentId);
+  const parentIds = new Set(categories.map((category) => category.parent_fk));
   const leafIds = new Set(
-    parts.filter((part) => !parentIds.has(part.id)).map((part) => part.id)
+    categories.filter((category) => !parentIds.has(category.id)).map((category) => category.id)
   );
   const assigned = grades.filter(
-    (grade) => grade.part_fk !== null && leafIds.has(grade.part_fk)
+    (grade) => grade.category_fk !== null && leafIds.has(grade.category_fk)
   );
 
-  if (parts.length === 0 || assigned.length === 0) {
+  if (categories.length === 0 || assigned.length === 0) {
     const flat = weightedMean(grades);
     return {
       gradeAverage: roundToStep(flat.average, subjectRounding),
@@ -49,26 +49,26 @@ function computeAverage(grades, parts, subjectRounding) {
     };
   }
 
-  const label = (part) =>
-    part.name ??
-    children(part.id)
+  const label = (category) =>
+    category.name ??
+    children(category.id)
       .map((child) => child.name)
       .join(" + ");
-  const hasGrades = (part) => {
-    const kids = children(part.id);
+  const hasGrades = (category) => {
+    const kids = children(category.id);
     if (kids.length === 0)
-      return assigned.some((grade) => grade.part_fk === part.id);
+      return assigned.some((grade) => grade.category_fk === category.id);
     return kids.some(hasGrades);
   };
   const combine = (level, share) => {
     const activeWeight = level
       .filter(hasGrades)
-      .reduce((acc, part) => acc + part.weight, 0);
-    const entries = level.map((part) =>
+      .reduce((acc, category) => acc + category.weight, 0);
+    const entries = level.map((category) =>
       evaluate(
-        part,
-        activeWeight > 0 && hasGrades(part)
-          ? (share * part.weight) / activeWeight
+        category,
+        activeWeight > 0 && hasGrades(category)
+          ? (share * category.weight) / activeWeight
           : 0
       )
     );
@@ -84,24 +84,24 @@ function computeAverage(grades, parts, subjectRounding) {
         : undefined;
     return { raw, entries };
   };
-  const evaluate = (part, share) => {
-    const kids = children(part.id);
+  const evaluate = (category, share) => {
+    const kids = children(category.id);
     const base = {
-      partId: part.id,
-      parentId: part.parent_fk,
-      name: label(part),
-      weight: part.weight,
-      rounding: part.rounding,
+      categoryId: category.id,
+      parentId: category.parent_fk,
+      name: label(category),
+      weight: category.weight,
+      rounding: category.rounding,
     };
     if (kids.length === 0) {
-      const partGrades = assigned.filter((grade) => grade.part_fk === part.id);
-      const raw = weightedMean(partGrades).average;
+      const categoryGrades = assigned.filter((grade) => grade.category_fk === category.id);
+      const raw = weightedMean(categoryGrades).average;
       return {
         ...base,
         effectiveWeight: raw === undefined ? 0 : share,
         rawAverage: raw ?? null,
-        average: raw === undefined ? null : roundToStep(raw, part.rounding),
-        gradeAmount: partGrades.length,
+        average: raw === undefined ? null : roundToStep(raw, category.rounding),
+        gradeAmount: categoryGrades.length,
       };
     }
     const combined = combine(kids, share);
@@ -112,7 +112,7 @@ function computeAverage(grades, parts, subjectRounding) {
       average:
         combined.raw === undefined
           ? null
-          : roundToStep(combined.raw, part.rounding),
+          : roundToStep(combined.raw, category.rounding),
       gradeAmount: combined.entries.reduce(
         (acc, entry) => acc + entry.gradeAmount,
         0
@@ -131,38 +131,38 @@ function computeAverage(grades, parts, subjectRounding) {
     gradeWeightedAmount: counted.totalWeight,
     gradeSum: counted.sum,
     gradeWeightedSum: average * counted.totalWeight,
-    partAverages: result.entries,
+    categoryAverages: result.entries,
     unassignedGradeAmount: grades.length - assigned.length,
   };
 }
 
-function buildParts(exported, subjects) {
-  const parts = [];
-  const addPart = (part, subject, parentId, index) => {
-    const id = parts.length + 1;
-    const children = part.children ?? [];
-    parts.push({
+function buildCategories(exported, subjects) {
+  const categories = [];
+  const addCategory = (category, subject, parentId, index) => {
+    const id = categories.length + 1;
+    const children = category.children ?? [];
+    categories.push({
       id,
-      name: part.name ?? null,
-      weight: part.weight,
+      name: category.name ?? null,
+      weight: category.weight,
       sort_order: index,
-      use_points: children.length === 0 && !!part.usePoints,
-      max_points: children.length === 0 ? part.maxPoints ?? null : null,
-      rounding: part.rounding ?? null,
+      use_points: children.length === 0 && !!category.usePoints,
+      max_points: children.length === 0 ? category.maxPoints ?? null : null,
+      rounding: category.rounding ?? null,
       parent_fk: parentId,
       subject_fk: subject.id,
       userId: "0",
     });
     children.forEach((child, childIndex) =>
-      addPart(child, subject, id, childIndex)
+      addCategory(child, subject, id, childIndex)
     );
   };
   exported.subjects.forEach((exportedSubject, i) =>
-    (exportedSubject.parts ?? []).forEach((part, index) =>
-      addPart(part, subjects[i], null, index)
+    (exportedSubject.categories ?? []).forEach((category, index) =>
+      addCategory(category, subjects[i], null, index)
     )
   );
-  return parts;
+  return categories;
 }
 
 function buildMockData(exported) {
@@ -171,23 +171,23 @@ function buildMockData(exported) {
     name: s.name,
     weight: s.weight,
     rounding: s.rounding ?? null,
-    category_fk: 0,
+    gradebook_fk: 0,
     userId: "0",
   }));
   const subjectByName = Object.fromEntries(subjects.map((s) => [s.name, s]));
-  const parts = buildParts(exported, subjects);
-  const partFor = (subjectId, name) =>
+  const categories = buildCategories(exported, subjects);
+  const categoryFor = (subjectId, name) =>
     name
-      ? parts.find(
-          (part) =>
-            part.subject_fk === subjectId &&
-            part.name?.toLowerCase() === name.toLowerCase()
+      ? categories.find(
+          (category) =>
+            category.subject_fk === subjectId &&
+            category.name?.toLowerCase() === name.toLowerCase()
         )
       : undefined;
 
   const data = exported.grades.map((g, idx) => {
     const subj = subjectByName[g.subjects.name];
-    const part = partFor(subj.id, g.partName);
+    const category = categoryFor(subj.id, g.categoryName);
     return {
       grades: {
         id: idx + 1,
@@ -196,12 +196,12 @@ function buildMockData(exported) {
         description: g.grades.description,
         weight: g.grades.weight,
         date: g.grades.date,
-        category_fk: 0,
-        part_fk: part?.id ?? null,
+        gradebook_fk: 0,
+        category_fk: category?.id ?? null,
         userId: "0",
       },
       subjects: subj,
-      subject_parts: part ?? null,
+      subject_categories: category ?? null,
     };
   });
 
@@ -211,13 +211,13 @@ function buildMockData(exported) {
         .filter(({ grades }) => grades.subject_fk === subject.id)
         .map(({ grades }) => grades);
       if (grades.length === 0) return undefined;
-      const subjectParts = parts.filter(
-        (part) => part.subject_fk === subject.id
+      const subjectCategories = categories.filter(
+        (category) => category.subject_fk === subject.id
       );
-      const result = computeAverage(grades, subjectParts, subject.rounding);
-      const parentIds = new Set(subjectParts.map((part) => part.parent_fk));
-      const partCount = subjectParts.filter(
-        (part) => !parentIds.has(part.id)
+      const result = computeAverage(grades, subjectCategories, subject.rounding);
+      const parentIds = new Set(subjectCategories.map((category) => category.parent_fk));
+      const categoryCount = subjectCategories.filter(
+        (category) => !parentIds.has(category.id)
       ).length;
       return {
         average: {
@@ -226,7 +226,7 @@ function buildMockData(exported) {
           passing: result.gradeAverage >= exported.preferences.passingGrade,
         },
         subject,
-        ...(partCount > 0 ? { partCount } : {}),
+        ...(categoryCount > 0 ? { categoryCount } : {}),
       };
     })
     .filter(Boolean);

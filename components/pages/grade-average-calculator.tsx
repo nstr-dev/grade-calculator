@@ -5,7 +5,7 @@ import { AverageOverview } from "@/components/cards/average-overview";
 import { CardSkeleton } from "@/components/cards/card-skeleton";
 import { GradeOverview } from "@/components/cards/grade-overview";
 import { RequiredGrades } from "@/components/cards/required-grades";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { LandingImportDialog } from "@/components/landing-import-dialog";
 import { CardBoard } from "@/components/ui/cardboard";
 import { GradeWithSubject } from "@/db/schema";
@@ -21,7 +21,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function GradeAverageCalculator() {
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
   const [gradeData, setGradeData] = useState<GradeWithSubject[]>([]);
   const [averageData, setAverageData] = useState<AverageWithSubject[]>([]);
   const [failingData, setFailingData] = useState<AverageWithSubject[]>([]);
@@ -34,7 +34,7 @@ export default function GradeAverageCalculator() {
 
   const refreshGrades = async () => {
     let grades = catchProblem(
-      await getAllGradesWithSubject(categoryState.category?.id)
+      await getAllGradesWithSubject(gradebookState.gradebook?.id)
     );
     setGradeData([...grades]);
     return grades;
@@ -42,7 +42,7 @@ export default function GradeAverageCalculator() {
 
   const refreshAverages = async () => {
     let averages = catchProblem(
-      await getAllGradeAveragesWithSubject(categoryState.category?.id)
+      await getAllGradeAveragesWithSubject(gradebookState.gradebook?.id)
     );
     setAverageData([...averages]);
     return averages;
@@ -77,7 +77,7 @@ export default function GradeAverageCalculator() {
   useEffect(() => {
     const refreshGrades = async () => {
       let grades = catchProblem(
-        await getAllGradesWithSubject(categoryState.category?.id)
+        await getAllGradesWithSubject(gradebookState.gradebook?.id)
       );
       setGradeData([...grades]);
       return grades;
@@ -85,7 +85,7 @@ export default function GradeAverageCalculator() {
 
     const refreshAverages = async () => {
       let averages = catchProblem(
-        await getAllGradeAveragesWithSubject(categoryState.category?.id)
+        await getAllGradeAveragesWithSubject(gradebookState.gradebook?.id)
       );
       setAverageData([...averages]);
       return averages;
@@ -119,22 +119,22 @@ export default function GradeAverageCalculator() {
 
     if (session.status === "authenticated") {
       try {
-        if (categoryState.category) refreshAll();
+        if (gradebookState.gradebook) refreshAll();
       } finally {
-        if (categoryState.category) setAuthLoaded(true);
+        if (gradebookState.gradebook) setAuthLoaded(true);
       }
     }
-  }, [session, categoryState.category]);
+  }, [session, gradebookState.gradebook]);
 
   useEffect(() => {
     if (
-      !categoryState.loading &&
+      !gradebookState.loading &&
       authLoaded &&
-      categoryState.categories.length > 0
+      gradebookState.gradebooks.length > 0
     ) {
       setAllLoaded(true);
     } else setAllLoaded(false);
-  }, [categoryState, authLoaded]);
+  }, [gradebookState, authLoaded]);
 
   useEffect(() => {
     if (session.status === "unauthenticated")

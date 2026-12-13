@@ -1,24 +1,24 @@
 "use server";
 
-import { Category } from "@/db/schema";
+import { Gradebook } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { Problem, getProblem } from "@/lib/problem";
 import {
-  changeSelectedCategoryInDb,
-  deleteCategoryFromDb,
-  getAllCategoriesFromDb,
-  getCategoryByIdFromDb,
-  getCurrentCategoryFromDb,
-  insertCategoryIntoDb,
-  updateCategoryInDb,
-} from "@/lib/repositories/category-repo";
+  changeSelectedGradebookInDb,
+  deleteGradebookFromDb,
+  getAllGradebooksFromDb,
+  getGradebookByIdFromDb,
+  getCurrentGradebookFromDb,
+  insertGradebookIntoDb,
+  updateGradebookInDb,
+} from "@/lib/repositories/gradebook-repo";
 import { getUserId } from "@/lib/services/service-util";
 
-export async function getAllCategories(): Promise<Category[] | Problem> {
+export async function getAllGradebooks(): Promise<Gradebook[] | Problem> {
   try {
     const userId = await getUserId();
-    logger.debug("Getting all categories for user=" + userId);
-    return await getAllCategoriesFromDb(userId);
+    logger.debug("Getting all gradebooks for user=" + userId);
+    return await getAllGradebooksFromDb(userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -28,11 +28,11 @@ export async function getAllCategories(): Promise<Category[] | Problem> {
   }
 }
 
-export async function getCategoryById(id: number): Promise<Category | Problem> {
+export async function getGradebookById(id: number): Promise<Gradebook | Problem> {
   try {
     const userId = await getUserId();
-    logger.debug("Getting category by id=" + id + " for user=" + userId);
-    return await getCategoryByIdFromDb(id, userId);
+    logger.debug("Getting gradebook by id=" + id + " for user=" + userId);
+    return await getGradebookByIdFromDb(id, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -42,11 +42,11 @@ export async function getCategoryById(id: number): Promise<Category | Problem> {
   }
 }
 
-export async function getCurrentCategory(): Promise<Category | Problem> {
+export async function getCurrentGradebook(): Promise<Gradebook | Problem> {
   try {
     const userId = await getUserId();
-    logger.debug("Getting currently selected category for user=" + userId);
-    return await getCurrentCategoryFromDb(userId);
+    logger.debug("Getting currently selected gradebook for user=" + userId);
+    return await getCurrentGradebookFromDb(userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -56,20 +56,20 @@ export async function getCurrentCategory(): Promise<Category | Problem> {
   }
 }
 
-export async function getCurrentCategoryElseInsert(): Promise<
-  Category | Problem
+export async function getCurrentGradebookElseInsert(): Promise<
+  Gradebook | Problem
 > {
   try {
     const userId = await getUserId();
-    const current = await getCurrentCategoryFromDb(userId);
+    const current = await getCurrentGradebookFromDb(userId);
     if (current) {
       logger.debug(
-        "Returning current category=" + current.id + " for user=" + userId
+        "Returning current gradebook=" + current.id + " for user=" + userId
       );
       return current;
     }
-    logger.info("Inserting default category for user: " + userId);
-    return await insertCategoryIntoDb("Default", true, userId);
+    logger.info("Inserting default gradebook for user: " + userId);
+    return await insertGradebookIntoDb("Default", true, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -79,21 +79,21 @@ export async function getCurrentCategoryElseInsert(): Promise<
   }
 }
 
-export async function insertCategory(
+export async function insertGradebook(
   name: string,
   selected: boolean = false
-): Promise<Category | Problem> {
+): Promise<Gradebook | Problem> {
   try {
     const userId = await getUserId();
     logger.info(
-      "Inserting category=" +
+      "Inserting gradebook=" +
         name +
         " with selected=" +
         selected +
         " for user=" +
         userId
     );
-    return await insertCategoryIntoDb(name, selected, userId);
+    return await insertGradebookIntoDb(name, selected, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -103,13 +103,13 @@ export async function insertCategory(
   }
 }
 
-export async function updateCategory(
-  category: Category
-): Promise<Category | Problem> {
+export async function updateGradebook(
+  gradebook: Gradebook
+): Promise<Gradebook | Problem> {
   try {
     const userId = await getUserId();
-    logger.info("Updating category=" + category.id + " for user=" + userId);
-    return await updateCategoryInDb(category, userId);
+    logger.info("Updating gradebook=" + gradebook.id + " for user=" + userId);
+    return await updateGradebookInDb(gradebook, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -119,11 +119,11 @@ export async function updateCategory(
   }
 }
 
-export async function deleteCategory(id: number): Promise<Category | Problem> {
+export async function deleteGradebook(id: number): Promise<Gradebook | Problem> {
   try {
     const userId = await getUserId();
-    logger.info("Deleting category by id=" + id + " for user=" + userId);
-    return await deleteCategoryFromDb(id, userId);
+    logger.info("Deleting gradebook by id=" + id + " for user=" + userId);
+    return await deleteGradebookFromDb(id, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -133,11 +133,11 @@ export async function deleteCategory(id: number): Promise<Category | Problem> {
   }
 }
 
-export async function selectCategory(id: number): Promise<boolean | Problem> {
+export async function selectGradebook(id: number): Promise<boolean | Problem> {
   try {
     const userId = await getUserId();
-    logger.debug("Selecting category by id=" + id + " for user=" + userId);
-    return await changeSelectedCategoryInDb(id, userId);
+    logger.debug("Selecting gradebook by id=" + id + " for user=" + userId);
+    return await changeSelectedGradebookInDb(id, userId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,

@@ -39,7 +39,7 @@ import {
   deleteArchivedata,
   getAllArchivedata,
 } from "@/lib/services/archive-service";
-import { unarchiveCategory } from "@/lib/services/export-service";
+import { unarchiveGradebook } from "@/lib/services/export-service";
 import { exportToJSONFile } from "@/lib/services/notAsyncLogic";
 import { getDateOrTime, truncateText } from "@/lib/utils";
 import { Archive, Bird, DownloadIcon, FolderIcon, Trash2 } from "lucide-react";
@@ -68,8 +68,8 @@ export function ViewArchiveButton() {
   const handleDownload = (id: number) => {
     let data = archiveData.find((data) => data.id === id);
     data &&
-      unarchiveCategory(data.data).then((data) => {
-        exportToJSONFile(data, data.category);
+      unarchiveGradebook(data.data).then((data) => {
+        exportToJSONFile(data, data.gradebook);
       });
   };
 
@@ -130,7 +130,7 @@ export function ViewArchiveButton() {
                       <span className="text-muted-foreground">
                         <FolderIcon className="size-5" />
                       </span>
-                      {truncateText(data.category, 20).text}
+                      {truncateText(data.gradebook, 20).text}
                     </CardTitle>
                     <CardDescription className="flex-row inline-flex gap-2">
                       {t.rich("semesters.archive.dates", {
@@ -235,7 +235,7 @@ export function ViewArchiveButton() {
                       <span className="text-muted-foreground">
                         <FolderIcon className="size-5" />
                       </span>
-                      {truncateText(data.category, 20).text}
+                      {truncateText(data.gradebook, 20).text}
                     </CardTitle>
                     <CardDescription className="flex-row inline-flex gap-2">
                       {t.rich("semesters.archive.dates", {

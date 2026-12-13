@@ -4,7 +4,7 @@ import {
   GradeWithSubject,
   NewGrade,
   Subject,
-  SubjectPart,
+  SubjectCategory,
 } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { Problem, catchProblem, getProblem } from "@/lib/problem";
@@ -18,10 +18,10 @@ import {
   getGradesBySubjectWithSubjectFromDb,
   updateGradeInDb,
 } from "@/lib/repositories/grade-repo";
-import { getPartByIdFromDb, getPartsBySubjectFromDb } from "@/lib/repositories/subject-part-repo";
+import { getCategoryByIdFromDb, getCategoriesBySubjectFromDb } from "@/lib/repositories/subject-category-repo";
 import {
   computeSubjectAverage,
-  leafParts,
+  leafCategories,
   doesGradePass,
 } from "@/lib/services/notAsyncLogic";
 import { getPreferencesElseGetDefault } from "@/lib/services/preferences-service";
@@ -33,12 +33,12 @@ import {
 import { Average, AverageWithSubject } from "@/types/types";
 
 export async function getAllGrades(
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Grade[] | Problem> {
   try {
     const userId = await getUserId();
     logger.debug("Getting all grades for user=" + userId);
-    return await getAllGradesFromDb(userId, categoryId);
+    return await getAllGradesFromDb(userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -49,12 +49,12 @@ export async function getAllGrades(
 }
 
 export async function getAllGradesWithSubject(
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<GradeWithSubject[] | Problem> {
   try {
     const userId = await getUserId();
     logger.debug("Getting all grades with subjects for user=" + userId);
-    return await getAllGradesWithSubjectFromDb(userId, categoryId);
+    return await getAllGradesWithSubjectFromDb(userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -66,14 +66,14 @@ export async function getAllGradesWithSubject(
 
 export async function getGradesBySubject(
   subject: string | number | Subject,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Grade[] | Problem> {
   try {
     const userId = await getUserId();
     logger.debug(
       "Getting grades for subject=" + subject + " for user=" + userId
     );
-    return await getGradesBySubjectFromDb(subject, userId, categoryId);
+    return await getGradesBySubjectFromDb(subject, userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -85,7 +85,7 @@ export async function getGradesBySubject(
 
 export async function getGradesBySubjectWithSubject(
   subject: string | number | Subject,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<GradeWithSubject[] | Problem> {
   try {
     const userId = await getUserId();
@@ -107,7 +107,7 @@ export async function getGradesBySubjectWithSubject(
     return await getGradesBySubjectWithSubjectFromDb(
       subject,
       userId,
-      categoryId
+      gradebookId
     );
   } catch (e: any) {
     return getProblem({
@@ -118,17 +118,17 @@ export async function getGradesBySubjectWithSubject(
   }
 }
 
-async function getSubjectPartsForAverage(
+async function getSubjectCategoriesForAverage(
   subjectId: number | undefined,
   userId: string
-): Promise<SubjectPart[]> {
+): Promise<SubjectCategory[]> {
   if (!subjectId) return [];
-  return await getPartsBySubjectFromDb(subjectId, userId);
+  return await getCategoriesBySubjectFromDb(subjectId, userId);
 }
 
 export async function getGradeAverageWithSubjectBySubject(
   subject: string | number | Subject,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<AverageWithSubject | Problem> {
   try {
     const userId = await getUserId();
@@ -141,21 +141,21 @@ export async function getGradeAverageWithSubjectBySubject(
     const grades = await getGradesBySubjectWithSubjectFromDb(
       subject,
       userId,
-      categoryId
+      gradebookId
     );
     const resolvedSubject: Subject =
       grades[0]?.subjects ??
-      catchProblem(await getSubjectByIdByNameBySubject(subject, categoryId));
-    const parts = await getSubjectPartsForAverage(resolvedSubject?.id, userId);
+      catchProblem(await getSubjectByIdByNameBySubject(subject, gradebookId));
+    const categories = await getSubjectCategoriesForAverage(resolvedSubject?.id, userId);
     const result = computeSubjectAverage(
       grades.map((grade) => grade.grades),
-      parts,
+      categories,
       resolvedSubject?.rounding
     );
-    const partCount = leafParts(parts).length;
-    if (!result) return { subject: resolvedSubject, partCount };
+    const categoryCount = leafCategories(categories).length;
+    if (!result) return { subject: resolvedSubject, categoryCount };
     return {
-      partCount,
+      categoryCount,
       average: {
         ...result,
         subjectId: resolvedSubject.id,
@@ -177,7 +177,7 @@ export async function getGradeAverageWithSubjectBySubject(
 
 export async function getGradeAverageBySubject(
   subject: string | number | Subject,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Average | Problem> {
   try {
     const userId = await getUserId();
@@ -187,16 +187,16 @@ export async function getGradeAverageBySubject(
         " for user=" +
         userId
     );
-    const grades = await getGradesBySubjectFromDb(subject, userId, categoryId);
+    const grades = await getGradesBySubjectFromDb(subject, userId, gradebookId);
     const resolvedSubject: Subject | undefined =
       typeof subject === "object"
         ? subject
-        : catchProblem(await getSubjectByIdByNameBySubject(subject, categoryId));
+        : catchProblem(await getSubjectByIdByNameBySubject(subject, gradebookId));
     const subjectId = (resolvedSubject?.id ?? grades[0]?.subject_fk)!;
-    const parts = await getSubjectPartsForAverage(subjectId, userId);
+    const categories = await getSubjectCategoriesForAverage(subjectId, userId);
     const result = computeSubjectAverage(
       grades,
-      parts,
+      categories,
       resolvedSubject?.rounding
     );
     if (!result) {
@@ -208,7 +208,7 @@ export async function getGradeAverageBySubject(
         gradeSum: 0,
         gradeWeightedSum: 0,
         passing: undefined,
-        partAverages: undefined,
+        categoryAverages: undefined,
       };
     }
     return {
@@ -229,13 +229,13 @@ export async function getGradeAverageBySubject(
 }
 
 export async function getAllGradeAverages(
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Average[] | Problem> {
   try {
-    const subjects: Subject[] = catchProblem(await getAllSubjects(categoryId));
+    const subjects: Subject[] = catchProblem(await getAllSubjects(gradebookId));
     const average = async () => {
       let promises = subjects.map((subject) =>
-        getGradeAverageBySubject(subject, categoryId)
+        getGradeAverageBySubject(subject, gradebookId)
       );
       let resolved: (Average | Problem)[] = await Promise.all(promises);
       let averages: Average[] = resolved.map((res) => {
@@ -244,7 +244,7 @@ export async function getAllGradeAverages(
       return averages;
     };
 
-    logger.debug("Getting all grade averages for category=" + categoryId);
+    logger.debug("Getting all grade averages for gradebook=" + gradebookId);
 
     return average();
   } catch (e: any) {
@@ -257,13 +257,13 @@ export async function getAllGradeAverages(
 }
 
 export async function getAllGradeAveragesWithSubject(
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<AverageWithSubject[] | Problem> {
   try {
-    const subjects: Subject[] = catchProblem(await getAllSubjects(categoryId));
+    const subjects: Subject[] = catchProblem(await getAllSubjects(gradebookId));
     const average = async () => {
       let promises = subjects.map((subject) =>
-        getGradeAverageWithSubjectBySubject(subject, categoryId)
+        getGradeAverageWithSubjectBySubject(subject, gradebookId)
       );
       let resolved: (AverageWithSubject | Problem)[] = await Promise.all(
         promises
@@ -275,7 +275,7 @@ export async function getAllGradeAveragesWithSubject(
     };
 
     logger.debug(
-      "Getting all grade averages with subjects for category=" + categoryId
+      "Getting all grade averages with subjects for gradebook=" + gradebookId
     );
 
     return average();
@@ -288,15 +288,15 @@ export async function getAllGradeAveragesWithSubject(
   }
 }
 
-async function assertPartMatchesSubject(
-  partId: number | null | undefined,
+async function assertCategoryMatchesSubject(
+  categoryId: number | null | undefined,
   subjectId: number | null | undefined,
   userId: string
 ) {
-  if (partId === null || partId === undefined) return;
-  const part = await getPartByIdFromDb(partId, userId);
-  if (!part || part.subject_fk !== subjectId) {
-    const error: any = new Error("Part does not belong to this subject");
+  if (categoryId === null || categoryId === undefined) return;
+  const category = await getCategoryByIdFromDb(categoryId, userId);
+  if (!category || category.subject_fk !== subjectId) {
+    const error: any = new Error("Category does not belong to this subject");
     error.code = "GC400";
     throw error;
   }
@@ -306,8 +306,8 @@ export async function addGrade(newGrade: NewGrade): Promise<number | Problem> {
   try {
     const userId = await getUserId();
     newGrade = await setUserId(newGrade);
-    await assertPartMatchesSubject(
-      newGrade.part_fk,
+    await assertCategoryMatchesSubject(
+      newGrade.category_fk,
       newGrade.subject_fk,
       userId
     );
@@ -367,7 +367,7 @@ export async function deleteGradeById(
 export async function updateGrade(grade: Grade): Promise<number | Problem> {
   try {
     const userId = await getUserId();
-    await assertPartMatchesSubject(grade.part_fk, grade.subject_fk, userId);
+    await assertCategoryMatchesSubject(grade.category_fk, grade.subject_fk, userId);
     logger.info("Updating grade=" + grade.id + " for user=" + userId);
     return catchProblem(await updateGradeInDb(grade, userId));
   } catch (e: any) {

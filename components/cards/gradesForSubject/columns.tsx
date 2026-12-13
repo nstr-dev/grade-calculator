@@ -31,7 +31,7 @@ export function columns(
   setGradeToEdit: Function,
   isMobile: boolean,
   translations: any,
-  partNames: Record<number, string> = {}
+  categoryNames: Record<number, string> = {}
 ): ColumnDef<GradeWithSubject>[] {
   return [
     {
@@ -87,14 +87,14 @@ export function columns(
       cell: ({ row }) => {
         let value: number = row.original.grades.value!;
         let weight: number = row.original.grades.weight!;
-        let partId = row.original.grades.part_fk;
-        let partName = partId !== null ? partNames[partId] : undefined;
+        let categoryId = row.original.grades.category_fk;
+        let categoryName = categoryId !== null ? categoryNames[categoryId] : undefined;
         return (
           <div className="flex flex-row gap-1 items-center">
             <ColoredGrade grade={value} className="ml-2 mr-1" />
             <GradeWeightBadge weight={weight} />
-            {partName && (
-              <Badge variant="outline">{truncateText(partName, 15).text}</Badge>
+            {categoryName && (
+              <Badge variant="outline">{truncateText(categoryName, 15).text}</Badge>
             )}
           </div>
         );

@@ -33,12 +33,12 @@ export async function getArchivedataByIdFromDb(id: number, userId: string) {
 
 export async function insertArchivedataIntoDb(
   data: string,
-  category: string,
+  gradebook: string,
   userId: string
 ) {
   const result = await db
     .insert(archivedata)
-    .values({ data, category, userId })
+    .values({ data, gradebook, userId })
     .returning()
     .execute();
   return result[0];

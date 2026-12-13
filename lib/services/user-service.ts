@@ -4,9 +4,9 @@ import { Account, Grade, Subject, UserAccount } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { Problem, getProblem } from "@/lib/problem";
 import {
-  clearUserGradesByCategoryFromDb,
+  clearUserGradesByGradebookFromDb,
   clearUserGradesFromDb,
-  clearUserSubjectsGradesByCategoryFromDb,
+  clearUserSubjectsGradesByGradebookFromDb,
   clearUserSubjectsGradesFromDb,
   deleteUserDataFromDb,
   getAccountFromDb,
@@ -30,18 +30,18 @@ export async function clearUserSubjectsGrades(): Promise<Subject[] | Problem> {
   }
 }
 
-export async function clearUserSubjectsGradesByCategory(
-  categoryId: number
+export async function clearUserSubjectsGradesByGradebook(
+  gradebookId: number
 ): Promise<Subject[] | Problem> {
   try {
     const userId = await getUserId();
     logger.warn(
-      "Clearing all subjects and grades for category=" +
-        categoryId +
+      "Clearing all subjects and grades for gradebook=" +
+        gradebookId +
         " for user=" +
         userId
     );
-    return await clearUserSubjectsGradesByCategoryFromDb(userId, categoryId);
+    return await clearUserSubjectsGradesByGradebookFromDb(userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -78,15 +78,15 @@ export async function getAccount(): Promise<Account | Problem> {
   }
 }
 
-export async function clearUserGradesByCategory(
-  categoryId: number
+export async function clearUserGradesByGradebook(
+  gradebookId: number
 ): Promise<Grade[] | Problem> {
   try {
     const userId = await getUserId();
     logger.warn(
-      "Clearing all grades for category=" + categoryId + " for user=" + userId
+      "Clearing all grades for gradebook=" + gradebookId + " for user=" + userId
     );
-    return await clearUserGradesByCategoryFromDb(userId, categoryId);
+    return await clearUserGradesByGradebookFromDb(userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,

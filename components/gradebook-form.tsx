@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { DefaultValues, useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { usePreferences } from "@/components/preferences-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,14 +28,14 @@ import {
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { LoadingSpinner } from "@/components/ui/spinner";
-import { Category } from "@/db/schema";
+import { Gradebook } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import {
-  deleteCategory,
-  insertCategory,
-  updateCategory,
-} from "@/lib/services/category-service";
-import { addCategoryToast } from "@/lib/toasts";
+  deleteGradebook,
+  insertGradebook,
+  updateGradebook,
+} from "@/lib/services/gradebook-service";
+import { addGradebookToast } from "@/lib/toasts";
 import { cn, truncateText } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -43,18 +43,18 @@ import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
 import { Input } from "./ui/input";
 
-export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
+export function CreateGradebookForm({ setOpen }: { setOpen: Function }) {
   const t = useTranslations();
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
   const preferences = usePreferences().preferences!;
   const [submitting, setSubmitting] = useState(false);
 
   type FormValues = {
-    category: string;
+    gradebook: string;
   };
 
   const FormSchema = z.object({
-    category: z
+    gradebook: z
       .string({
       error: (issue) =>
         issue.input === undefined ? t("errors.required") : undefined,
@@ -65,7 +65,7 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
   });
 
   const defaultValues: DefaultValues<FormValues> = {
-    category: "",
+    gradebook: "",
   };
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -74,18 +74,18 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setSubmitting(true);
-    const category = data.category;
+    const gradebook = data.gradebook;
     try {
-      let inserted: Category = catchProblem(
-        await insertCategory(category, false),
+      let inserted: Gradebook = catchProblem(
+        await insertGradebook(gradebook, false),
         true
       );
 
       form.reset(defaultValues);
-      form.setFocus("category");
+      form.setFocus("gradebook");
       if (inserted) {
-        categoryState.setCategories([...categoryState.categories, inserted]);
-        addCategoryToast(category);
+        gradebookState.setGradebooks([...gradebookState.gradebooks, inserted]);
+        addGradebookToast(gradebook);
         setSubmitting(false);
       }
       if (!preferences.newEntitySheetShouldStayOpen) setOpen(false);
@@ -99,15 +99,15 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 m-5">
         <FormField
           control={form.control}
-          name="category"
+          name="gradebook"
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {t("categories.name-label")} <Asterisk className="ml-1" />
+                {t("gradebooks.name-label")} <Asterisk className="ml-1" />
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder={t("categories.enter-name-prompt")}
+                  placeholder={t("gradebooks.enter-name-prompt")}
                   {...field}
                 />
               </FormControl>
@@ -117,8 +117,8 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
         />
 
         <Button
-          data-umami-event="Create Category"
-          data-umami-event-category={form.getValues("category")}
+          data-umami-event="Create Gradebook"
+          data-umami-event-gradebook={form.getValues("gradebook")}
           className="w-full"
           type="submit"
           disabled={submitting}
@@ -130,24 +130,24 @@ export function CreateCategoryForm({ setOpen }: { setOpen: Function }) {
   );
 }
 
-export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
+export function EditGradebookForm({ setOpen }: { setOpen: Function }) {
   const t = useTranslations();
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(false);
   const [selectorOpen, setSelectorOpen] = useState(false);
-  const [selected, setSelected] = useState<Category | undefined>(
-    categoryState.category
+  const [selected, setSelected] = useState<Gradebook | undefined>(
+    gradebookState.gradebook
   );
 
   async function handleDelete() {
     setSubmitting(true);
     if (!selected) return;
-    let deleted: Category = catchProblem(await deleteCategory(selected?.id));
+    let deleted: Gradebook = catchProblem(await deleteGradebook(selected?.id));
     if (deleted) {
-      categoryState.setCategories([
-        ...categoryState.categories.filter(
-          (category) => category.id !== selected?.id
+      gradebookState.setGradebooks([
+        ...gradebookState.gradebooks.filter(
+          (gradebook) => gradebook.id !== selected?.id
         ),
       ]);
       setSubmitting(false);
@@ -156,16 +156,16 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
   }
 
   type FormValues = {
-    categoryName: string;
-    category: number;
+    gradebookName: string;
+    gradebook: number;
   };
 
   const FormSchema = z.object({
-    category: z.number({
+    gradebook: z.number({
       error: (issue) =>
         issue.input === undefined ? t("errors.required") : undefined,
     }),
-    categoryName: z
+    gradebookName: z
       .string({
       error: (issue) =>
         issue.input === undefined ? t("errors.required") : undefined,
@@ -176,8 +176,8 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
   });
 
   const defaultValues: DefaultValues<FormValues> = {
-    category: selected?.id!,
-    categoryName: selected?.name ?? "",
+    gradebook: selected?.id!,
+    gradebookName: selected?.name ?? "",
   };
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -187,23 +187,23 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
   useEffect(() => {
     form.reset(defaultValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categoryState.category, selected]);
+  }, [gradebookState.gradebook, selected]);
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
-    if (data.categoryName === selected?.name) {
+    if (data.gradebookName === selected?.name) {
       setOpen(false);
       return;
     }
     setSubmitting(true);
-    const newCategory: Category = {
+    const newGradebook: Gradebook = {
       ...selected!,
-      name: data.categoryName,
+      name: data.gradebookName,
     };
-    let inserted: Category = catchProblem(await updateCategory(newCategory));
+    let inserted: Gradebook = catchProblem(await updateGradebook(newGradebook));
     if (inserted) {
-      categoryState.setCategories([
-        ...categoryState.categories.filter(
-          (category) => category.id !== selected?.id
+      gradebookState.setGradebooks([
+        ...gradebookState.gradebooks.filter(
+          (gradebook) => gradebook.id !== selected?.id
         ),
         inserted,
       ]);
@@ -217,11 +217,11 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 m-5">
         <FormField
           control={form.control}
-          name="category"
+          name="gradebook"
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>
-                {t("categories.to-change-label")} <Asterisk className="ml-1" />
+                {t("gradebooks.to-change-label")} <Asterisk className="ml-1" />
               </FormLabel>
               <Popover open={selectorOpen} onOpenChange={setSelectorOpen}>
                 <PopoverTrigger asChild>
@@ -242,7 +242,7 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
                       )}
                       {field.value
                         ? truncateText(
-                            categoryState.categories.find(
+                            gradebookState.gradebooks.find(
                               (subject) => subject.id === field.value
                             )?.name ?? "",
                             35
@@ -260,30 +260,30 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
                     <ScrollArea className="h-fit max-h-[50vh] overflow-auto">
                       <CommandList className="max-h-none overflow-visible">
                         <CommandGroup>
-                        {categoryState.categories.length === 0 ? (
+                        {gradebookState.gradebooks.length === 0 ? (
                           <CommandItem disabled>
-                            {t("errors.no-categories")}
+                            {t("errors.no-gradebooks")}
                           </CommandItem>
                         ) : (
-                          categoryState.categories.map((category) => (
+                          gradebookState.gradebooks.map((gradebook) => (
                             <CommandItem
-                              value={category.name!}
-                              key={category.id}
+                              value={gradebook.name!}
+                              key={gradebook.id}
                               onSelect={() => {
-                                setSelected(category);
-                                form.setValue("category", category.id!);
+                                setSelected(gradebook);
+                                form.setValue("gradebook", gradebook.id!);
                                 setSelectorOpen(false);
                               }}
                             >
                               <Check
                                 className={cn(
                                   "mr-2 h-4 w-4",
-                                  category.id === field.value
+                                  gradebook.id === field.value
                                     ? "opacity-100"
                                     : "opacity-0"
                                 )}
                               />
-                              {truncateText(category.name!, 35).text}
+                              {truncateText(gradebook.name!, 35).text}
                             </CommandItem>
                           ))
                         )}
@@ -299,15 +299,15 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
         />
         <FormField
           control={form.control}
-          name="categoryName"
+          name="gradebookName"
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {t("categories.name-label")} <Asterisk className="ml-1" />
+                {t("gradebooks.name-label")} <Asterisk className="ml-1" />
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder={t("categories.enter-name-prompt")}
+                  placeholder={t("gradebooks.enter-name-prompt")}
                   {...field}
                 />
               </FormControl>
@@ -318,8 +318,8 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
 
         <div className="space-y-3">
           <Button
-            data-umami-event="Edit Category"
-            data-umami-event-category={form.getValues("categoryName")}
+            data-umami-event="Edit Gradebook"
+            data-umami-event-gradebook={form.getValues("gradebookName")}
             className="w-full"
             type="submit"
             disabled={submitting}
@@ -331,13 +331,13 @@ export function EditCategoryForm({ setOpen }: { setOpen: Function }) {
             className="w-full"
             variant="destructive"
             disabled={
-              categoryState.categories.length <= 1 ||
+              gradebookState.gradebooks.length <= 1 ||
               submitting ||
-              categoryState.category?.id === selected?.id
+              gradebookState.gradebook?.id === selected?.id
             }
             onClick={handleDelete}
           >
-            {submitting ? <LoadingSpinner /> : t("categories.delete")}
+            {submitting ? <LoadingSpinner /> : t("gradebooks.delete")}
           </Button>
         </div>
       </form>

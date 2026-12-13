@@ -1,5 +1,5 @@
 "use client";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -39,19 +39,19 @@ export function ImportExportButton({
   expanded?: boolean;
 }) {
   const session = useSession();
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
   const [purge, setPurge] = useState(true);
 
   return session.status === "authenticated" ? (
     expanded ? (
       <ExpandedImportExportButton
-        categoryState={categoryState}
+        gradebookState={gradebookState}
         purge={purge}
         setPurge={setPurge}
       />
     ) : (
       <CompactImportExportButton
-        categoryState={categoryState}
+        gradebookState={gradebookState}
         purge={purge}
         setPurge={setPurge}
       />
@@ -60,11 +60,11 @@ export function ImportExportButton({
 }
 
 function CompactImportExportButton({
-  categoryState,
+  gradebookState,
   purge,
   setPurge,
 }: {
-  categoryState: ReturnType<typeof useCategory>;
+  gradebookState: ReturnType<typeof useGradebook>;
   purge: boolean;
   setPurge: (value: boolean) => void;
 }) {
@@ -91,7 +91,7 @@ function CompactImportExportButton({
               <DropdownMenuSubContent>
                 <DropdownMenuItem
                   onClick={() =>
-                    importFromText(purge, categoryState.category?.id)
+                    importFromText(purge, gradebookState.gradebook?.id)
                   }
                 >
                   <ClipboardPaste className="size-4 mr-2" />
@@ -99,7 +99,7 @@ function CompactImportExportButton({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
-                    importFromJSON(purge, categoryState.category?.id!)
+                    importFromJSON(purge, gradebookState.gradebook?.id!)
                   }
                 >
                   <FileOutput className="size-4 mr-2" />
@@ -119,8 +119,8 @@ function CompactImportExportButton({
                   onClick={async () =>
                     exportToClipboard(
                       await prepareDataForExport(
-                        categoryState.category?.name ?? "",
-                        categoryState.category?.id
+                        gradebookState.gradebook?.name ?? "",
+                        gradebookState.gradebook?.id
                       )
                     )
                   }
@@ -132,10 +132,10 @@ function CompactImportExportButton({
                   onClick={async () =>
                     exportToJSONFile(
                       await prepareDataForExport(
-                        categoryState.category?.name ?? "",
-                        categoryState.category?.id
+                        gradebookState.gradebook?.name ?? "",
+                        gradebookState.gradebook?.id
                       ),
-                      categoryState.category?.name
+                      gradebookState.gradebook?.name
                     )
                   }
                 >
@@ -151,11 +151,11 @@ function CompactImportExportButton({
   );
 }
 function ExpandedImportExportButton({
-  categoryState,
+  gradebookState,
   purge,
   setPurge,
 }: {
-  categoryState: ReturnType<typeof useCategory>;
+  gradebookState: ReturnType<typeof useGradebook>;
   purge: boolean;
   setPurge: (value: boolean) => void;
 }) {
@@ -186,7 +186,7 @@ function ExpandedImportExportButton({
               <DropdownMenuSubContent>
                 <DropdownMenuItem
                   onClick={() =>
-                    importFromText(purge, categoryState.category?.id)
+                    importFromText(purge, gradebookState.gradebook?.id)
                   }
                 >
                   <ClipboardPaste className="size-4 mr-2" />
@@ -194,7 +194,7 @@ function ExpandedImportExportButton({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() =>
-                    importFromJSON(purge, categoryState.category?.id!)
+                    importFromJSON(purge, gradebookState.gradebook?.id!)
                   }
                 >
                   <FileOutput className="size-4 mr-2" />
@@ -214,8 +214,8 @@ function ExpandedImportExportButton({
                   onClick={async () =>
                     exportToClipboard(
                       await prepareDataForExport(
-                        categoryState.category?.name ?? "",
-                        categoryState.category?.id
+                        gradebookState.gradebook?.name ?? "",
+                        gradebookState.gradebook?.id
                       )
                     )
                   }
@@ -227,10 +227,10 @@ function ExpandedImportExportButton({
                   onClick={async () =>
                     exportToJSONFile(
                       await prepareDataForExport(
-                        categoryState.category?.name ?? "",
-                        categoryState.category?.id
+                        gradebookState.gradebook?.name ?? "",
+                        gradebookState.gradebook?.id
                       ),
-                      categoryState.category?.name
+                      gradebookState.gradebook?.name
                     )
                   }
                 >

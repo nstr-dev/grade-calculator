@@ -19,9 +19,9 @@ import { Switch } from "@/components/ui/switch";
 import { Grade, Subject } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import {
-  getPartsBySubject,
-  setSubjectParts,
-} from "@/lib/services/subject-part-service";
+  getCategoriesBySubject,
+  setSubjectCategories,
+} from "@/lib/services/subject-category-service";
 import { getGradesBySubject } from "@/lib/services/grade-service";
 import { updateSubject } from "@/lib/services/subject-service";
 import { editSubjectToast } from "@/lib/toasts";
@@ -30,11 +30,11 @@ import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
 import { SubjectRoundingField } from "@/components/rounding-select";
 import {
-  SubjectPartFormValue,
-  SubjectPartsField,
-  partsToFormValues,
-  subjectPartsSchema,
-} from "./subject-parts-field";
+  SubjectCategoryFormValue,
+  SubjectCategoriesField,
+  categoriesToFormValues,
+  subjectCategoriesSchema,
+} from "./subject-categories-field";
 import { Input } from "./ui/input";
 
 export function EditSubjectForm({
@@ -53,7 +53,7 @@ export function EditSubjectForm({
     subject: string;
     showInOverview: boolean;
     rounding: number | null;
-    parts: SubjectPartFormValue[];
+    categories: SubjectCategoryFormValue[];
     assignExistingTo: number;
   };
 
@@ -68,7 +68,7 @@ export function EditSubjectForm({
       .max(255),
     showInOverview: z.boolean(),
     rounding: z.number().positive().nullable(),
-    parts: subjectPartsSchema(t),
+    categories: subjectCategoriesSchema(t),
     assignExistingTo: z.number().int().min(0),
   });
 
@@ -76,7 +76,7 @@ export function EditSubjectForm({
     subject: originalSubject?.name || "",
     showInOverview: originalSubject?.weight === 1,
     rounding: originalSubject?.rounding ?? null,
-    parts: [],
+    categories: [],
     assignExistingTo: 0,
   };
 
@@ -96,9 +96,9 @@ export function EditSubjectForm({
     } as Subject;
     let subjectName: string = catchProblem(await updateSubject(newSubject));
     if (subjectName && originalSubject?.id) {
-      catchProblem(await setSubjectParts(
+      catchProblem(await setSubjectCategories(
           originalSubject.id,
-          data.parts,
+          data.categories,
           data.assignExistingTo
         ));
     }
@@ -115,32 +115,32 @@ export function EditSubjectForm({
   }
 
   const [unassignedGradeCount, setUnassignedGradeCount] = useState(0);
-  const [gradeCountByPart, setGradeCountByPart] = useState<
+  const [gradeCountByCategory, setGradeCountByCategory] = useState<
     Record<number, number>
   >({});
 
   useEffect(() => {
-    const loadParts = async () => {
+    const loadCategories = async () => {
       if (!originalSubject?.id) return;
-      const [parts, grades] = await Promise.all([
-        getPartsBySubject(originalSubject.id),
+      const [categories, grades] = await Promise.all([
+        getCategoriesBySubject(originalSubject.id),
         getGradesBySubject(originalSubject.id),
       ]);
       const loadedGrades: Grade[] = catchProblem(grades) ?? [];
       setUnassignedGradeCount(
-        loadedGrades.filter((grade) => grade.part_fk === null).length
+        loadedGrades.filter((grade) => grade.category_fk === null).length
       );
       const counts: Record<number, number> = {};
       for (const grade of loadedGrades) {
-        if (grade.part_fk !== null)
-          counts[grade.part_fk] = (counts[grade.part_fk] ?? 0) + 1;
+        if (grade.category_fk !== null)
+          counts[grade.category_fk] = (counts[grade.category_fk] ?? 0) + 1;
       }
-      setGradeCountByPart(counts);
-      const loadedParts = catchProblem(parts);
-      if (!loadedParts) return;
-      form.setValue("parts", partsToFormValues(loadedParts));
+      setGradeCountByCategory(counts);
+      const loadedCategories = catchProblem(categories);
+      if (!loadedCategories) return;
+      form.setValue("categories", categoriesToFormValues(loadedCategories));
     };
-    void loadParts();
+    void loadCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -198,11 +198,11 @@ export function EditSubjectForm({
 
         <SubjectRoundingField control={form.control} />
 
-        <SubjectPartsField
+        <SubjectCategoriesField
           control={form.control}
           setValue={form.setValue}
           unassignedGradeCount={unassignedGradeCount}
-          gradeCountByPart={gradeCountByPart}
+          gradeCountByCategory={gradeCountByCategory}
         />
 
         <Button

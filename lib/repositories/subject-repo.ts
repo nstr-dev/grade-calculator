@@ -5,14 +5,14 @@ import { and, eq } from "drizzle-orm";
 
 export async function getAllSubjectsFromDb(
   userId: string,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
 ): Promise<Subject[]> {
-  if (categoryId) {
+  if (gradebookId) {
     const result = await db
       .select()
       .from(subjects)
       .where(
-        and(eq(subjects.userId, userId), eq(subjects.category_fk, categoryId)),
+        and(eq(subjects.userId, userId), eq(subjects.gradebook_fk, gradebookId)),
       )
       .execute();
     return result satisfies Subject[];
@@ -41,9 +41,9 @@ export async function getSubjectByIdFromDb(
 export async function getSubjectByNameFromDb(
   subjectName: string,
   userId: string,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
 ) {
-  if (categoryId) {
+  if (gradebookId) {
     const result = await db
       .select()
       .from(subjects)
@@ -51,7 +51,7 @@ export async function getSubjectByNameFromDb(
         and(
           eq(subjects.name, subjectName),
           eq(subjects.userId, userId),
-          eq(subjects.category_fk, categoryId),
+          eq(subjects.gradebook_fk, gradebookId),
         ),
       )
       .execute();

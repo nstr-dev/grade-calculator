@@ -22,17 +22,17 @@ export const grades = pgTable("grades", {
   description: varchar("description"),
   weight: doublePrecision("weight").default(1),
   date: timestamp("date", { mode: "date", withTimezone: true }).defaultNow(),
-  category_fk: integer("category_fk").references(() => categories.id, {
+  gradebook_fk: integer("gradebook_fk").references(() => gradebooks.id, {
     onDelete: "cascade",
   }),
-  part_fk: integer("part_fk").references(() => subjectParts.id, {
+  category_fk: integer("category_fk").references(() => subjectCategories.id, {
     onDelete: "set null",
   }),
   userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
 });
 
-export const subjectParts = pgTable(
-  "subject_parts",
+export const subjectCategories = pgTable(
+  "subject_categories",
   {
     id: serial("id").primaryKey(),
     name: varchar("name"),
@@ -42,7 +42,7 @@ export const subjectParts = pgTable(
     max_points: doublePrecision("max_points"),
     rounding: doublePrecision("rounding"),
     parent_fk: integer("parent_fk").references(
-      (): AnyPgColumn => subjectParts.id,
+      (): AnyPgColumn => subjectCategories.id,
       { onDelete: "cascade" }
     ),
     subject_fk: integer("subject_fk")
@@ -62,18 +62,18 @@ export const subjects = pgTable(
     name: varchar("name"),
     weight: doublePrecision("weight").default(1),
     rounding: doublePrecision("rounding"),
-    category_fk: integer("category_fk").references(() => categories.id, {
+    gradebook_fk: integer("gradebook_fk").references(() => gradebooks.id, {
       onDelete: "cascade",
     }),
     userId: text("userId").references(() => users.id, { onDelete: "cascade" }),
   },
   (t) => ({
-    unq: unique().on(t.userId, t.name, t.category_fk),
+    unq: unique().on(t.userId, t.name, t.gradebook_fk),
   })
 );
 
-export const categories = pgTable(
-  "categories",
+export const gradebooks = pgTable(
+  "gradebooks",
   {
     id: serial("id").primaryKey(),
     name: varchar("name"),
@@ -103,7 +103,7 @@ export const archivedata = pgTable(
   {
     id: serial("id").primaryKey(),
     data: text("data").notNull(),
-    category: text("category").notNull(),
+    gradebook: text("gradebook").notNull(),
     date: timestamp("date", { mode: "date", withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -177,7 +177,7 @@ export type Grade = typeof grades.$inferSelect;
 export type GradeWithSubject = {
   grades: Grade;
   subjects: Subject;
-  subject_parts?: SubjectPart | null;
+  subject_categories?: SubjectCategory | null;
 };
 export type NewGrade = typeof grades.$inferInsert;
 export type NewGradeWithNewSubject = {
@@ -185,14 +185,14 @@ export type NewGradeWithNewSubject = {
   subjects: NewSubject;
 };
 
-export type SubjectPart = typeof subjectParts.$inferSelect;
-export type NewSubjectPart = typeof subjectParts.$inferInsert;
+export type SubjectCategory = typeof subjectCategories.$inferSelect;
+export type NewSubjectCategory = typeof subjectCategories.$inferInsert;
 
 export type Subject = typeof subjects.$inferSelect;
 export type NewSubject = typeof subjects.$inferInsert;
 
-export type Category = typeof categories.$inferSelect;
-export type NewCategory = typeof categories.$inferInsert;
+export type Gradebook = typeof gradebooks.$inferSelect;
+export type NewGradebook = typeof gradebooks.$inferInsert;
 
 export type Preferences = typeof preferences.$inferSelect;
 export type NewPreferences = typeof preferences.$inferInsert;

@@ -85,6 +85,13 @@
       "when": 1796819011656,
       "tag": "0011_optional_group_name",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797127325214,
+      "tag": "0012_rename_gradebooks_and_categories",
+      "breakpoints": true
     }
   ]
 }

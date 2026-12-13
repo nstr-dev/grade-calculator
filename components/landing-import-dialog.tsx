@@ -1,5 +1,5 @@
 "use client";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { usePreferences } from "@/components/preferences-provider";
 import {
   AlertDialog,
@@ -30,7 +30,7 @@ export function LandingImportDialog({
   const t = useTranslations("landing-import");
   const tCalculator = useTranslations("landing-page.calculator");
   const preferences = usePreferences();
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
   const [dismissed, setDismissed] = useState(false);
   const [importing, setImporting] = useState(false);
 
@@ -38,8 +38,8 @@ export function LandingImportDialog({
   const ready =
     !preferences.loading &&
     !preferences.isDefault &&
-    !categoryState.loading &&
-    categoryState.category !== undefined;
+    !gradebookState.loading &&
+    gradebookState.gradebook !== undefined;
 
   // Never true during server rendering, since preferences start out loading.
   const draft: LandingDraft | null =
@@ -51,7 +51,7 @@ export function LandingImportDialog({
     if (draft && !hasGrades) clearLandingDraft();
   }, [draft, hasGrades]);
 
-  if (!draft || !hasGrades || !preferences.preferences || !categoryState.category)
+  if (!draft || !hasGrades || !preferences.preferences || !gradebookState.gradebook)
     return null;
 
   const { minimumGrade, maximumGrade } = preferences.preferences;
@@ -59,7 +59,7 @@ export function LandingImportDialog({
     (g) => g.value >= minimumGrade! && g.value <= maximumGrade!
   );
   const subject = draft.subject || tCalculator("default-subject");
-  const category = categoryState.category;
+  const gradebook = gradebookState.gradebook;
 
   const close = () => {
     clearLandingDraft();
@@ -73,7 +73,7 @@ export function LandingImportDialog({
         await getSubjectIdElseAdd({
           name: subject,
           weight: 1,
-          category_fk: category.id,
+          gradebook_fk: gradebook.id,
         }),
         true
       );
@@ -83,7 +83,7 @@ export function LandingImportDialog({
             value: grade.value,
             weight: grade.weight,
             subject_fk: subjectId,
-            category_fk: category.id,
+            gradebook_fk: gradebook.id,
             date: new Date(),
           })
         )
@@ -111,7 +111,7 @@ export function LandingImportDialog({
               ? t("description", {
                   count: draft.grades.length,
                   subject,
-                  category: category.name ?? "",
+                  gradebook: gradebook.name ?? "",
                 })
               : t("mismatch-description", {
                   min: (draft.scale ?? DEFAULT_LANDING_SCALE).min,

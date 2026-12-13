@@ -13,12 +13,12 @@ import {
 import { getUserId, setUserId } from "@/lib/services/service-util";
 
 export async function getAllSubjects(
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Subject[] | Problem> {
   try {
     const userId = await getUserId();
     logger.debug("Getting all subjects for user=" + userId);
-    return await getAllSubjectsFromDb(userId, categoryId);
+    return await getAllSubjectsFromDb(userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -46,14 +46,14 @@ export async function getSubjectById(
 
 export async function getSubjectByName(
   subjectName: string,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Subject | Problem> {
   try {
     const userId = await getUserId();
     logger.debug(
       "Getting subject by name=" + subjectName + " for user=" + userId
     );
-    return await getSubjectByNameFromDb(subjectName, userId, categoryId);
+    return await getSubjectByNameFromDb(subjectName, userId, gradebookId);
   } catch (e: any) {
     return getProblem({
       errorMessage: e.message,
@@ -95,7 +95,7 @@ export async function getSubjectIdElseAdd(
     const subject = await getSubjectByNameFromDb(
       newSubject.name!,
       userId,
-      newSubject.category_fk!
+      newSubject.gradebook_fk!
     );
     if (subject) {
       logger.info(
@@ -129,7 +129,7 @@ export async function getSubjectIdElseAdd(
 export async function quickCreateSubject(
   name: string,
   weight: number,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
   rounding?: number | null
 ): Promise<number | Problem> {
   try {
@@ -139,7 +139,7 @@ export async function quickCreateSubject(
       weight: weight,
       rounding: rounding ?? null,
       userId,
-      category_fk: categoryId,
+      gradebook_fk: gradebookId,
     } satisfies NewSubject;
     return await addSubject(newSubject);
   } catch (e: any) {
@@ -153,7 +153,7 @@ export async function quickCreateSubject(
 
 export async function getSubjectByIdByNameBySubject(
   subject: string | number | Subject,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ): Promise<Subject | Problem> {
   try {
     if (typeof subject === "string") {
@@ -163,7 +163,7 @@ export async function getSubjectByIdByNameBySubject(
           " for user=" +
           (await getUserId())
       );
-      return catchProblem(await getSubjectByName(subject, categoryId));
+      return catchProblem(await getSubjectByName(subject, gradebookId));
     }
     if (typeof subject === "number") {
       logger.debug(

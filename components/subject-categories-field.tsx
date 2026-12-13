@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { RoundingSelect } from "@/components/rounding-select";
-import { SubjectPart } from "@/db/schema";
+import { SubjectCategory } from "@/db/schema";
 import { cn, round, truncateText } from "@/lib/utils";
 import {
   CalculatorIcon,
@@ -35,7 +35,7 @@ import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-export type SubjectPartFormValue = {
+export type SubjectCategoryFormValue = {
   id?: number;
   name: string;
   weight: number;
@@ -43,27 +43,27 @@ export type SubjectPartFormValue = {
   usePoints?: boolean;
   maxPoints?: number;
   rounding?: number | null;
-  children?: SubjectPartFormValue[];
+  children?: SubjectCategoryFormValue[];
   moveGradesTo?: number;
 };
 
 const TARGET_TOTAL = 100;
 
-export function balanceWeights(parts: SubjectPartFormValue[]): number[] {
-  const manualSum = parts.reduce(
-    (acc, part) =>
-      !part.auto && Number.isFinite(part.weight) ? acc + part.weight : acc,
+export function balanceWeights(categories: SubjectCategoryFormValue[]): number[] {
+  const manualSum = categories.reduce(
+    (acc, category) =>
+      !category.auto && Number.isFinite(category.weight) ? acc + category.weight : acc,
     0
   );
-  const autoCount = parts.filter((part) => part.auto).length;
+  const autoCount = categories.filter((category) => category.auto).length;
   const remainingCents = Math.max(
     0,
     Math.round((TARGET_TOTAL - manualSum) * 100)
   );
   const base = autoCount > 0 ? Math.floor(remainingCents / autoCount) : 0;
   let extra = remainingCents - base * autoCount;
-  return parts.map((part) => {
-    if (!part.auto) return part.weight;
+  return categories.map((category) => {
+    if (!category.auto) return category.weight;
     const cents = base + (extra > 0 ? 1 : 0);
     if (extra > 0) extra--;
     return cents / 100;
@@ -71,49 +71,49 @@ export function balanceWeights(parts: SubjectPartFormValue[]): number[] {
 }
 
 function levelToFormValues(
-  parts: SubjectPart[],
-  all: SubjectPart[]
-): SubjectPartFormValue[] {
-  const values: SubjectPartFormValue[] = parts.map((part) => ({
-    id: part.id,
-    name: part.name ?? "",
-    weight: part.weight,
-    usePoints: part.use_points,
-    maxPoints: part.max_points ?? undefined,
-    rounding: part.rounding,
+  categories: SubjectCategory[],
+  all: SubjectCategory[]
+): SubjectCategoryFormValue[] {
+  const values: SubjectCategoryFormValue[] = categories.map((category) => ({
+    id: category.id,
+    name: category.name ?? "",
+    weight: category.weight,
+    usePoints: category.use_points,
+    maxPoints: category.max_points ?? undefined,
+    rounding: category.rounding,
     auto: true,
     children: levelToFormValues(
-      all.filter((child) => child.parent_fk === part.id),
+      all.filter((child) => child.parent_fk === category.id),
       all
     ),
   }));
   const balanced = balanceWeights(values);
   const isEvenSplit = values.every(
-    (part, index) => Math.abs(part.weight - balanced[index]) < 0.01
+    (category, index) => Math.abs(category.weight - balanced[index]) < 0.01
   );
-  return values.map((part) => ({ ...part, auto: isEvenSplit }));
+  return values.map((category) => ({ ...category, auto: isEvenSplit }));
 }
 
-export function partsToFormValues(
-  parts: SubjectPart[]
-): SubjectPartFormValue[] {
+export function categoriesToFormValues(
+  categories: SubjectCategory[]
+): SubjectCategoryFormValue[] {
   return levelToFormValues(
-    parts.filter((part) => part.parent_fk === null),
-    parts
+    categories.filter((category) => category.parent_fk === null),
+    categories
   );
 }
 
-export function leafFormParts(
-  parts: SubjectPartFormValue[] = []
-): { part: SubjectPartFormValue; parent?: SubjectPartFormValue }[] {
-  return parts.flatMap((part) =>
-    part.children && part.children.length > 0
-      ? part.children.map((child) => ({ part: child, parent: part }))
-      : [{ part }]
+export function leafFormCategories(
+  categories: SubjectCategoryFormValue[] = []
+): { category: SubjectCategoryFormValue; parent?: SubjectCategoryFormValue }[] {
+  return categories.flatMap((category) =>
+    category.children && category.children.length > 0
+      ? category.children.map((child) => ({ category: child, parent: category }))
+      : [{ category }]
   );
 }
 
-export function subjectPartsSchema(t: ReturnType<typeof useTranslations>) {
+export function subjectCategoriesSchema(t: ReturnType<typeof useTranslations>) {
   const positiveNumber = (requiredMessage?: string) =>
     z
       .number({
@@ -123,7 +123,7 @@ export function subjectPartsSchema(t: ReturnType<typeof useTranslations>) {
             : t("errors.invalid-type.number"),
       })
       .gt(0, { message: t("errors.must-be-positive") });
-  const part = z.object({
+  const category = z.object({
     id: z.number().optional(),
     name: z.string().trim().max(255),
     weight: positiveNumber(t("errors.required")),
@@ -134,15 +134,15 @@ export function subjectPartsSchema(t: ReturnType<typeof useTranslations>) {
   });
   return z
     .array(
-      part.extend({
-        children: z.array(part).optional(),
+      category.extend({
+        children: z.array(category).optional(),
         moveGradesTo: z.number().int().min(0).optional(),
       })
     )
-    .superRefine((parts, ctx) => {
+    .superRefine((categories, ctx) => {
       const required = (path: (string | number)[]) =>
         ctx.addIssue({ code: "custom", message: t("errors.required"), path });
-      parts.forEach((entry, index) => {
+      categories.forEach((entry, index) => {
         const children = entry.children ?? [];
         if (children.length === 0 && entry.name.trim() === "")
           required([index, "name"]);
@@ -151,14 +151,14 @@ export function subjectPartsSchema(t: ReturnType<typeof useTranslations>) {
             required([index, "children", childIndex, "name"]);
         });
       });
-      const names = parts
+      const names = categories
         .flatMap((entry) => [entry, ...(entry.children ?? [])])
         .map((entry) => entry.name.trim().toLowerCase())
         .filter((name) => name !== "");
       if (new Set(names).size !== names.length)
         ctx.addIssue({
           code: "custom",
-          message: t("subjects.parts.duplicate"),
+          message: t("subjects.categories.duplicate"),
         });
     });
 }
@@ -178,15 +178,15 @@ function WeightTotal({
   let label: string;
   if (rounded === TARGET_TOTAL) {
     state = "ok";
-    label = t("subjects.parts.total-ok");
+    label = t("subjects.categories.total-ok");
   } else if (rounded < TARGET_TOTAL) {
     state = "under";
-    label = t("subjects.parts.remaining", {
+    label = t("subjects.categories.remaining", {
       remaining: round(TARGET_TOTAL - rounded, 2),
     });
   } else {
     state = "over";
-    label = t("subjects.parts.over", {
+    label = t("subjects.categories.over", {
       over: round(rounded - TARGET_TOTAL, 2),
     });
   }
@@ -225,7 +225,7 @@ function WeightTotal({
             onClick={onBalance}
           >
             <Scale className="size-4 mr-1" />
-            {t("subjects.parts.balance")}
+            {t("subjects.categories.balance")}
           </Button>
         )}
       </div>
@@ -235,7 +235,7 @@ function WeightTotal({
 
 const richElement = (element: ReactNode) => () => element;
 
-function ExistingGradesPartSelect({
+function ExistingGradesCategorySelect({
   labels,
   keys,
   value,
@@ -275,56 +275,56 @@ function ExistingGradesPartSelect({
 
 function useBalancedWeights(
   name: string,
-  parts: SubjectPartFormValue[],
+  categories: SubjectCategoryFormValue[],
   setValue: (name: any, value: any, options?: any) => void
 ) {
   useEffect(() => {
-    const balanced = balanceWeights(parts);
+    const balanced = balanceWeights(categories);
     balanced.forEach((weight, index) => {
-      if (parts[index]?.auto && parts[index].weight !== weight) {
+      if (categories[index]?.auto && categories[index].weight !== weight) {
         setValue(`${name}.${index}.weight`, weight);
       }
     });
-  }, [name, parts, setValue]);
+  }, [name, categories, setValue]);
 }
 
-function useStableTotal(parts: SubjectPartFormValue[]) {
+function useStableTotal(categories: SubjectCategoryFormValue[]) {
   const [lastTotal, setLastTotal] = useState(0);
-  const currentTotal = parts.every((part) => Number.isFinite(part?.weight))
-    ? parts.reduce((acc, part) => acc + part.weight, 0)
+  const currentTotal = categories.every((category) => Number.isFinite(category?.weight))
+    ? categories.reduce((acc, category) => acc + category.weight, 0)
     : null;
   if (currentTotal !== null && currentTotal !== lastTotal)
     setLastTotal(currentTotal);
   return currentTotal ?? lastTotal;
 }
 
-function PartList({
+function CategoryList({
   control,
   setValue,
   name,
   nested,
   onRemove,
-  gradeCountByPart = {},
+  gradeCountByCategory = {},
 }: Readonly<{
   control: any;
   setValue: (name: any, value: any, options?: any) => void;
   name: string;
   nested: boolean;
   onRemove: () => void;
-  gradeCountByPart?: Record<number, number>;
+  gradeCountByCategory?: Record<number, number>;
 }>) {
   const t = useTranslations();
   const { fields, append, remove } = useFieldArray({ control, name });
-  const watchedParts: SubjectPartFormValue[] | undefined = useWatch({
+  const watchedCategories: SubjectCategoryFormValue[] | undefined = useWatch({
     control,
     name,
   });
-  const parts = useMemo(() => watchedParts ?? [], [watchedParts]);
-  useBalancedWeights(name, parts, setValue);
-  const total = useStableTotal(parts);
-  const hasManual = parts.some((part) => !part?.auto);
+  const categories = useMemo(() => watchedCategories ?? [], [watchedCategories]);
+  useBalancedWeights(name, categories, setValue);
+  const total = useStableTotal(categories);
+  const hasManual = categories.some((category) => !category?.auto);
 
-  const addPart = () =>
+  const addCategory = () =>
     append(
       { name: "", weight: 0, auto: true, usePoints: false, rounding: null },
       { shouldFocus: true }
@@ -333,12 +333,12 @@ function PartList({
   return (
     <div className={cn("space-y-3", nested && "pl-3 border-l-2")}>
       {fields.map((item, index) => (
-        <PartRow
+        <CategoryRow
           key={item.id}
           control={control}
           setValue={setValue}
           name={`${name}.${index}`}
-          part={parts[index]}
+          category={categories[index]}
           nested={nested}
           onRemove={() => {
             remove(index);
@@ -346,9 +346,9 @@ function PartList({
           }}
           onChildRemoved={onRemove}
           gradeCount={
-            parts[index]?.id ? gradeCountByPart[parts[index].id!] ?? 0 : 0
+            categories[index]?.id ? gradeCountByCategory[categories[index].id!] ?? 0 : 0
           }
-          gradeCountByPart={gradeCountByPart}
+          gradeCountByCategory={gradeCountByCategory}
         />
       ))}
 
@@ -357,7 +357,7 @@ function PartList({
           total={total}
           canBalance={hasManual}
           onBalance={() =>
-            parts.forEach((_, index) =>
+            categories.forEach((_, index) =>
               setValue(`${name}.${index}.auto`, true)
             )
           }
@@ -369,55 +369,55 @@ function PartList({
         variant={nested ? "ghost" : "outline"}
         size={nested ? "sm" : "default"}
         className={nested ? "h-8 px-2" : "w-full"}
-        onClick={addPart}
+        onClick={addCategory}
       >
         <Plus className="size-4 mr-2" />
-        {nested && t("subjects.parts.add-sub")}
+        {nested && t("subjects.categories.add-sub")}
         {!nested &&
           (fields.length === 0
-            ? t("subjects.parts.split")
-            : t("subjects.parts.add"))}
+            ? t("subjects.categories.split")
+            : t("subjects.categories.add"))}
       </Button>
     </div>
   );
 }
 
-function PartRow({
+function CategoryRow({
   control,
   setValue,
   name,
-  part,
+  category,
   nested,
   onRemove,
   onChildRemoved,
   gradeCount,
-  gradeCountByPart,
+  gradeCountByCategory,
 }: Readonly<{
   control: any;
   setValue: (name: any, value: any, options?: any) => void;
   name: string;
-  part: SubjectPartFormValue | undefined;
+  category: SubjectCategoryFormValue | undefined;
   nested: boolean;
   onRemove: () => void;
   onChildRemoved: () => void;
   gradeCount: number;
-  gradeCountByPart: Record<number, number>;
+  gradeCountByCategory: Record<number, number>;
 }>) {
   const t = useTranslations();
-  const isAuto = !!part?.auto;
-  const isGroup = !nested && (part?.children?.length ?? 0) > 0;
-  const usePoints = !isGroup && !!part?.usePoints;
-  const children = part?.children ?? [];
-  const groupPlaceholder = t("subjects.parts.group-name-placeholder", {
+  const isAuto = !!category?.auto;
+  const isGroup = !nested && (category?.children?.length ?? 0) > 0;
+  const usePoints = !isGroup && !!category?.usePoints;
+  const children = category?.children ?? [];
+  const groupPlaceholder = t("subjects.categories.group-name-placeholder", {
     name:
       children
         .map((child) => child?.name?.trim())
         .filter(Boolean)
-        .join(" + ") || t("subjects.parts.group"),
+        .join(" + ") || t("subjects.categories.group"),
   });
   const moveTo =
-    part?.moveGradesTo !== undefined && part.moveGradesTo < children.length
-      ? part.moveGradesTo
+    category?.moveGradesTo !== undefined && category.moveGradesTo < children.length
+      ? category.moveGradesTo
       : 0;
   return (
     <div className="rounded-md border bg-muted/30 p-3 space-y-3">
@@ -432,9 +432,9 @@ function PartRow({
                   placeholder={
                     isGroup
                       ? groupPlaceholder
-                      : t("subjects.parts.name-placeholder")
+                      : t("subjects.categories.name-placeholder")
                   }
-                  aria-label={t("subjects.parts.name-placeholder")}
+                  aria-label={t("subjects.categories.name-placeholder")}
                   {...field}
                 />
               </FormControl>
@@ -453,8 +453,8 @@ function PartRow({
                     type="number"
                     step="any"
                     inputMode="decimal"
-                    aria-label={t("subjects.parts.weight-placeholder")}
-                    title={isAuto ? t("subjects.parts.auto-hint") : undefined}
+                    aria-label={t("subjects.categories.weight-placeholder")}
+                    title={isAuto ? t("subjects.categories.auto-hint") : undefined}
                     className={cn("pr-7", isAuto && "text-muted-foreground")}
                     {...field}
                     value={
@@ -488,8 +488,8 @@ function PartRow({
             variant="ghost"
             size="icon"
             className="shrink-0"
-            title={t("subjects.parts.reset-weight")}
-            aria-label={t("subjects.parts.reset-weight")}
+            title={t("subjects.categories.reset-weight")}
+            aria-label={t("subjects.categories.reset-weight")}
             onClick={() => setValue(`${name}.auto`, true)}
           >
             <RotateCcw className="size-4" />
@@ -500,8 +500,8 @@ function PartRow({
           variant="ghost"
           size="icon"
           className="shrink-0"
-          title={t("subjects.parts.remove")}
-          aria-label={t("subjects.parts.remove")}
+          title={t("subjects.categories.remove")}
+          aria-label={t("subjects.categories.remove")}
           onClick={onRemove}
         >
           <Trash className="size-4 text-muted-foreground" />
@@ -510,7 +510,7 @@ function PartRow({
 
       {!isGroup && (
         <p className="-mt-1 text-xs text-muted-foreground">
-          {t("subjects.parts.holds", { count: gradeCount })}
+          {t("subjects.categories.holds", { count: gradeCount })}
         </p>
       )}
 
@@ -529,7 +529,7 @@ function PartRow({
                 </FormControl>
                 <FormLabel className="flex flex-row items-center gap-1 font-normal cursor-pointer">
                   <CalculatorIcon className="size-4 text-muted-foreground" />
-                  {t("subjects.parts.use-points")}
+                  {t("subjects.categories.use-points")}
                 </FormLabel>
               </FormItem>
             )}
@@ -542,7 +542,7 @@ function PartRow({
             render={({ field }) => (
               <FormItem className="flex flex-row items-center gap-2 space-y-0">
                 <FormLabel className="font-normal text-muted-foreground whitespace-nowrap">
-                  {t("subjects.parts.max-points")}
+                  {t("subjects.categories.max-points")}
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -550,7 +550,7 @@ function PartRow({
                     step="any"
                     inputMode="decimal"
                     className="w-24 h-8"
-                    placeholder={t("subjects.parts.max-points-placeholder")}
+                    placeholder={t("subjects.categories.max-points-placeholder")}
                     {...field}
                     value={field.value ?? ""}
                     onChange={(e) =>
@@ -581,7 +581,7 @@ function PartRow({
       </div>
 
       {!nested && (
-        <PartList
+        <CategoryList
           control={control}
           setValue={setValue}
           name={`${name}.children`}
@@ -590,7 +590,7 @@ function PartRow({
             setValue(`${name}.moveGradesTo`, 0);
             onChildRemoved();
           }}
-          gradeCountByPart={gradeCountByPart}
+          gradeCountByCategory={gradeCountByCategory}
         />
       )}
 
@@ -598,14 +598,14 @@ function PartRow({
         <div className="flex flex-row items-start gap-2 text-sm text-muted-foreground">
           <Info className="size-4 mt-0.5 shrink-0" />
           <p>
-            {t.rich("subjects.parts.move-grades", {
+            {t.rich("subjects.categories.move-grades", {
               count: gradeCount,
-              part: richElement(
-                <ExistingGradesPartSelect
+              category: richElement(
+                <ExistingGradesCategorySelect
                   labels={children.map(
                     (child, index) =>
                       child?.name?.trim() ||
-                      t("subjects.parts.unnamed", { number: index + 1 })
+                      t("subjects.categories.unnamed", { number: index + 1 })
                   )}
                   keys={children.map((_, index) => String(index))}
                   value={moveTo}
@@ -620,34 +620,34 @@ function PartRow({
   );
 }
 
-export function SubjectPartsField({
+export function SubjectCategoriesField({
   control,
   setValue,
   unassignedGradeCount = 0,
-  gradeCountByPart,
+  gradeCountByCategory,
 }: Readonly<{
   control: any;
   setValue: (name: any, value: any, options?: any) => void;
   unassignedGradeCount?: number;
-  gradeCountByPart?: Record<number, number>;
+  gradeCountByCategory?: Record<number, number>;
 }>) {
   const t = useTranslations();
-  const watchedParts: SubjectPartFormValue[] | undefined = useWatch({
+  const watchedCategories: SubjectCategoryFormValue[] | undefined = useWatch({
     control,
-    name: "parts",
+    name: "categories",
   });
   const watchedAssignTo: number | undefined = useWatch({
     control,
     name: "assignExistingTo",
   });
-  const parts = watchedParts ?? [];
-  const leaves = leafFormParts(parts);
+  const categories = watchedCategories ?? [];
+  const leaves = leafFormCategories(categories);
   const keptIds = new Set(
-    parts.flatMap((part) => [part, ...(part.children ?? [])]).map((part) => part?.id)
+    categories.flatMap((category) => [category, ...(category.children ?? [])]).map((category) => category?.id)
   );
   const movingGradeCount =
     unassignedGradeCount +
-    Object.entries(gradeCountByPart ?? {}).reduce(
+    Object.entries(gradeCountByCategory ?? {}).reduce(
       (acc, [id, count]) => (keptIds.has(Number(id)) ? acc : acc + count),
       0
     );
@@ -656,11 +656,11 @@ export function SubjectPartsField({
       ? watchedAssignTo
       : 0;
 
-  const partName = (part: SubjectPartFormValue, index: number) =>
-    part?.name?.trim() || t("subjects.parts.unnamed", { number: index + 1 });
+  const categoryName = (category: SubjectCategoryFormValue, index: number) =>
+    category?.name?.trim() || t("subjects.categories.unnamed", { number: index + 1 });
   const leafLabel = (index: number) => {
-    const { part, parent } = leaves[index];
-    const name = partName(part, (parent?.children ?? parts).indexOf(part));
+    const { category, parent } = leaves[index];
+    const name = categoryName(category, (parent?.children ?? categories).indexOf(category));
     return parent?.name?.trim() ? `${parent.name.trim()} › ${name}` : name;
   };
 
@@ -668,8 +668,8 @@ export function SubjectPartsField({
     setValue("assignExistingTo", 0);
   };
 
-  const partSelect = (
-    <ExistingGradesPartSelect
+  const categorySelect = (
+    <ExistingGradesCategorySelect
       labels={leaves.map((_, index) => leafLabel(index))}
       keys={leaves.map((_, index) => String(index))}
       value={assignTo}
@@ -680,18 +680,18 @@ export function SubjectPartsField({
   return (
     <FormField
       control={control}
-      name="parts"
+      name="categories"
       render={() => (
         <FormItem className="rounded-lg border p-4 space-y-3">
           <div className="space-y-0.5">
             <FormLabel className="text-base flex flex-row items-center gap-2">
               <Layers className="size-4 text-muted-foreground" />
-              {t("subjects.parts.title")}
+              {t("subjects.categories.title")}
             </FormLabel>
             <FormDescription>
-              {parts.length === 0
-                ? t("subjects.parts.empty")
-                : t("subjects.parts.description")}
+              {categories.length === 0
+                ? t("subjects.categories.empty")
+                : t("subjects.categories.description")}
             </FormDescription>
           </div>
 
@@ -699,21 +699,21 @@ export function SubjectPartsField({
             <div className="flex flex-row items-start gap-2 text-sm text-muted-foreground">
               <Info className="size-4 mt-0.5 shrink-0" />
               <p>
-                {t.rich("subjects.parts.existing-grades", {
+                {t.rich("subjects.categories.existing-grades", {
                   count: movingGradeCount,
-                  part: richElement(partSelect),
+                  category: richElement(categorySelect),
                 })}
               </p>
             </div>
           )}
 
-          <PartList
+          <CategoryList
             control={control}
             setValue={setValue}
-            name="parts"
+            name="categories"
             nested={false}
             onRemove={resetAssignTo}
-            gradeCountByPart={gradeCountByPart}
+            gradeCountByCategory={gradeCountByCategory}
           />
           <FormMessage />
         </FormItem>

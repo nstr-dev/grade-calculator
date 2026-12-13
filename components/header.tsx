@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { CategoryGroup } from "@/components/category-group";
+import { GradebookGroup } from "@/components/gradebook-group";
 import { LanguageSelectionLandingPage } from "@/components/language-selection";
 import { LoggedInAvatar } from "@/components/logged-in-avatar";
 import { Button } from "@/components/ui/button";
@@ -81,7 +81,7 @@ export default function HeaderComponent() {
       </Link>
       {isMobile ? null : (
         <div className="hidden lg:flex">
-          <CategoryGroup />
+          <GradebookGroup />
         </div>
       )}
       <div className="flex gap-3">

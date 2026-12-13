@@ -4,7 +4,7 @@ import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import { PointToGradeCalculator } from "@/components/point-to-grade-calculator";
 import { usePreferences } from "@/components/preferences-provider";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { TimePicker } from "@/components/ui/time-picker";
-import { NewGrade, Subject, SubjectPart } from "@/db/schema";
+import { NewGrade, Subject, SubjectCategory } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
 import { addGrade } from "@/lib/services/grade-service";
 import { getAllSubjects } from "@/lib/services/subject-service";
@@ -46,7 +46,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Asterisk } from "./ui/asterisk";
-import { PartSelectField } from "./part-select-field";
+import { CategorySelectField } from "./category-select-field";
 import { Input } from "./ui/input";
 import { ScrollArea } from "./ui/scroll-area";
 
@@ -60,12 +60,12 @@ export function CreateGradeForm({
   const t = useTranslations();
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<Date | undefined>();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [subjectParts, setSubjectParts] = useState<SubjectPart[]>([]);
+  const [subjectCategories, setSubjectCategories] = useState<SubjectCategory[]>([]);
   const [defaultMaxPoints, setDefaultMaxPoints] = useState<number | null>();
 
   const [showPointCalc, setShowPointCalc] = useState<boolean>(false);
@@ -80,7 +80,7 @@ export function CreateGradeForm({
       try {
         setLoading(true);
         const data = catchProblem(
-          await getAllSubjects(categoryState.category?.id)
+          await getAllSubjects(gradebookState.gradebook?.id)
         );
         setSubjects([...data]);
       } finally {
@@ -88,7 +88,7 @@ export function CreateGradeForm({
       }
     };
     fetchData();
-  }, [categoryState.category]);
+  }, [gradebookState.gradebook]);
 
   const FormSchema = z.object({
     subject: z.number({
@@ -111,7 +111,7 @@ export function CreateGradeForm({
       .optional(),
     date: z.date().optional(),
     description: z.string().trim().max(maxLengthDescription).optional(),
-    part: z.number().nullable().optional(),
+    category: z.number().nullable().optional(),
   });
 
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -119,8 +119,8 @@ export function CreateGradeForm({
   });
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
-    if (subjectParts.length > 0 && !data.part) {
-      form.setError("part", { message: t("subjects.parts.select-required") });
+    if (subjectCategories.length > 0 && !data.category) {
+      form.setError("category", { message: t("subjects.categories.select-required") });
       return;
     }
     setSubmitting(true);
@@ -129,9 +129,9 @@ export function CreateGradeForm({
       weight: data.weight,
       value: data.grade,
       subject_fk: data.subject,
-      part_fk: data.part ?? null,
+      category_fk: data.category ?? null,
       description: data.description,
-      category_fk: categoryState.category?.id,
+      gradebook_fk: gradebookState.gradebook?.id,
     };
 
     let newGradeId = catchProblem(await addGrade(grade));
@@ -207,7 +207,7 @@ export function CreateGradeForm({
                               key={subject.id}
                               onSelect={() => {
                                 if (form.getValues("subject") !== subject.id)
-                                  form.setValue("part", null);
+                                  form.setValue("category", null);
                                 form.setValue("subject", subject.id!);
                                 setOpen(false);
                               }}
@@ -235,13 +235,13 @@ export function CreateGradeForm({
           )}
         />
 
-        <PartSelectField
+        <CategorySelectField
           control={form.control}
           setValue={form.setValue}
-          onPartsLoaded={setSubjectParts}
-          onPartSelected={(part) => {
-            setShowPointCalc(part.use_points);
-            setDefaultMaxPoints(part.max_points);
+          onCategoriesLoaded={setSubjectCategories}
+          onCategorySelected={(category) => {
+            setShowPointCalc(category.use_points);
+            setDefaultMaxPoints(category.max_points);
           }}
         />
 

@@ -89,7 +89,7 @@
       "description-included": "This subject will be <highlight>included</highlight> while calculating the total average",
       "description-excluded": "This subject will be <highlight>ignored</highlight> while calculating the total average"
     },
-    "parts": {
+    "categories": {
       "title": "Categories",
       "description": "A category collects all grades of one kind, e.g. all quizzes. Add as many grades to a category as you like, its average counts by the category's weight. Don't create a category for every single exam.",
       "name-placeholder": "Category, e.g. Quizzes",
@@ -118,12 +118,12 @@
       "search": "Search categories...",
       "none-found": "No category found.",
       "all": "All categories",
-      "existing-grades": "{count, plural, =1 {# grade without a category} other {# grades without a category}} will be added to <part></part> when you save. You can move them to other categories afterwards.",
+      "existing-grades": "{count, plural, =1 {# grade without a category} other {# grades without a category}} will be added to <category></category> when you save. You can move them to other categories afterwards.",
       "unnamed": "Category {number}",
       "add-sub": "Add subcategory",
       "rounded-from": "rounded from {raw}",
       "final-rounded": "Final grade {rounded} (rounded from {raw})",
-      "move-grades": "{count, plural, =1 {The grade of this category} other {The # grades of this category}} will be moved to <part></part> when you save.",
+      "move-grades": "{count, plural, =1 {The grade of this category} other {The # grades of this category}} will be moved to <category></category> when you save.",
       "group-name-placeholder": "{name} (name optional)",
       "group": "Group",
       "count": "{count, plural, =1 {# category} other {# categories}}",
@@ -199,7 +199,7 @@
     "save": "Save",
     "clear-data": {
       "prompt": "Clear all data",
-      "message": "Are you sure you want to delete all subjects and grades in this category? This action cannot be undone. Don't worry, your preferences will be kept."
+      "message": "Are you sure you want to delete all subjects and grades in this gradebook? This action cannot be undone. Don't worry, your preferences will be kept."
     },
     "export": {
       "success": "Data successfully exported",
@@ -254,14 +254,14 @@
     "not-enough-data-yet-subject-detail": "This subject looks pretty empty so far",
     "subject-not-found": "We cannot find the subject you are looking for",
     "must-be-positive": "Weight must be a positive number",
-    "no-categories": "No Categories",
+    "no-gradebooks": "No Gradebooks",
     "select-template": "Please select a template.",
     "no-template": "No template found.",
     "invalid-email-prompt": "This must be a valid e-mail address",
     "something-broke": "Something broke.",
     "try-again-or-contact": "Please try again, use a different account or contact <mailbutton></mailbutton> if the issue persists.",
     "code": "Error Code:",
-    "no-archived-data": "No data has been archived yet. You can archive categories by starting a new term in the settings."
+    "no-archived-data": "No data has been archived yet. You can archive gradebooks by starting a new term in the settings."
   },
   "overview": {
     "title": "Overview",
@@ -357,7 +357,7 @@
         },
         "organization": {
           "label": "Organization",
-          "value": "Categories per school, archive when a new term starts"
+          "value": "A gradebook per school, archive when a new term starts"
         },
         "data": {
           "label": "Your data",
@@ -392,7 +392,7 @@
     "show-all": "Show all",
     "passing": "Passing",
     "failing": "Failing",
-    "filter-by-category": "Filter by categories",
+    "filter-by-gradebook": "Filter by gradebooks",
     "filter-by-template": "Search template...",
     "filter-by-language": "Filter by language"
   },
@@ -462,24 +462,6 @@
     "subject-grades": {
       "title": "Subject Grades"
     }
-  },
-  "categories": {
-    "add": {
-      "title": "Add category",
-      "description": "Categories separate your grades. Useful if you attend multiple schools."
-    },
-    "edit": {
-      "title": "Edit category",
-      "description": "Edit or delete your categories. You cannot delete the currently selected category."
-    },
-    "name-label": "Category Name",
-    "enter-name-prompt": "Enter category",
-    "to-change-label": "Category to change",
-    "delete": "Delete Category",
-    "manage": {
-      "description": "You can manage your categories in this section."
-    },
-    "delete-data": "Delete category data"
   },
   "onboarding": {
     "title": "Onboarding",
@@ -565,8 +547,8 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "description": "The dashboard helps you get an overview of your averages from all your categories.",
-    "categorylist": "Showing data from <categorycount></categorycount> { count, plural, =1 {category} other {categories} }"
+    "description": "The dashboard helps you get an overview of your averages from all your gradebooks.",
+    "gradebooklist": "Showing data from <gradebookcount></gradebookcount> { count, plural, =1 {gradebook} other {gradebooks} }"
   },
   "privacy-policy": {
     "subtitle": "This privacy policy will clarify how your data is stored, and which purpose it serves.",
@@ -600,7 +582,7 @@
   },
   "landing-import": {
     "title": "Import your grades?",
-    "description": "You entered {count, plural, one {# grade} other {# grades}} for {subject} before signing in. Add {count, plural, one {it} other {them}} to {category}?",
+    "description": "You entered {count, plural, one {# grade} other {# grades}} for {subject} before signing in. Add {count, plural, one {it} other {them}} to {gradebook}?",
     "mismatch-title": "Your grades can't be imported",
     "mismatch-description": "The grades you entered before signing in use a scale from {min} to {max}, but yours goes from {userMin} to {userMax}, so they don't fit.",
     "import": "Import",
@@ -608,5 +590,23 @@
     "ok": "OK",
     "success": "Grades imported",
     "error": "The grades could not be imported"
+  },
+  "gradebooks": {
+    "add": {
+      "title": "Add gradebook",
+      "description": "Each gradebook keeps its own subjects and grades. Useful if you attend multiple schools."
+    },
+    "edit": {
+      "title": "Edit gradebook",
+      "description": "Edit or delete your gradebooks. You cannot delete the currently selected gradebook."
+    },
+    "name-label": "Gradebook Name",
+    "enter-name-prompt": "Enter gradebook name",
+    "to-change-label": "Gradebook to change",
+    "delete": "Delete Gradebook",
+    "manage": {
+      "description": "You can manage your gradebooks in this section."
+    },
+    "delete-data": "Delete gradebook data"
   }
 }

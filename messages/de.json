@@ -1,7 +1,7 @@
 {
   "filters": {
     "failing": "Nicht bestanden",
-    "filter-by-category": "Nach Kategorien filtern",
+    "filter-by-gradebook": "Nach Notenbüchern filtern",
     "filter-by-subject": "Nach Fach filtern",
     "filter-by-template": "Vorlage suchen...",
     "passing": "Bestanden",
@@ -147,7 +147,7 @@
         },
         "organization": {
           "label": "Organisation",
-          "value": "Kategorien pro Schule, archivieren bei Semesterbeginn"
+          "value": "Ein Notenbuch pro Schule, archivieren bei Semesterbeginn"
         },
         "data": {
           "label": "Deine Daten",
@@ -339,7 +339,7 @@
     "search": "Fächer suchen",
     "select-subject": "Fach auswählen",
     "subject": "Fach",
-    "parts": {
+    "categories": {
       "title": "Kategorien",
       "description": "Eine Kategorie sammelt alle Noten einer Art, z. B. alle Tests. Du kannst einer Kategorie beliebig viele Noten hinzufügen, ihr Durchschnitt zählt gemäss der Gewichtung der Kategorie. Erstelle nicht für jede einzelne Prüfung eine Kategorie.",
       "name-placeholder": "Kategorie, z. B. Tests",
@@ -368,12 +368,12 @@
       "search": "Kategorien suchen...",
       "none-found": "Keine Kategorie gefunden.",
       "all": "Alle Kategorien",
-      "existing-grades": "{count, plural, =1 {# Note ohne Kategorie wird} other {# Noten ohne Kategorie werden}} beim Speichern <part></part> zugeordnet. Du kannst sie danach anderen Kategorien zuordnen.",
+      "existing-grades": "{count, plural, =1 {# Note ohne Kategorie wird} other {# Noten ohne Kategorie werden}} beim Speichern <category></category> zugeordnet. Du kannst sie danach anderen Kategorien zuordnen.",
       "unnamed": "Kategorie {number}",
       "add-sub": "Unterkategorie hinzufügen",
       "rounded-from": "gerundet von {raw}",
       "final-rounded": "Schlussnote {rounded} (gerundet von {raw})",
-      "move-grades": "{count, plural, =1 {Die Note dieser Kategorie wird} other {Die # Noten dieser Kategorie werden}} beim Speichern <part></part> zugeordnet.",
+      "move-grades": "{count, plural, =1 {Die Note dieser Kategorie wird} other {Die # Noten dieser Kategorie werden}} beim Speichern <category></category> zugeordnet.",
       "group-name-placeholder": "{name} (Name optional)",
       "group": "Gruppe",
       "count": "{count, plural, =1 {# Kategorie} other {# Kategorien}}",
@@ -406,7 +406,7 @@
     "clear-account-data": "Kontodaten löschen",
     "clear-account-data-warning": "Bist du sicher, dass du alle deine Kontodaten löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
     "clear-data": {
-      "message": "Bist du sicher, dass du alle Fächer und Noten in dieser Kategorie löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden. Deine Einstellungen bleiben erhalten.",
+      "message": "Bist du sicher, dass du alle Fächer und Noten in diesem Notenbuch löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden. Deine Einstellungen bleiben erhalten.",
       "prompt": "Alle Daten löschen"
     },
     "clear-grades-only": "Nur Noten löschen",
@@ -470,24 +470,6 @@
     "sign-in": "Anmelden",
     "sign-in-desc": "Melde dich mit einem der untenstehenden Anbieter an."
   },
-  "categories": {
-    "add": {
-      "description": "Kategorien helfen dir, deine Noten zu trennen. Nützlich, wenn du mehrere Schulen besuchst.",
-      "title": "Kategorie hinzufügen"
-    },
-    "delete": "Kategorie löschen",
-    "delete-data": "Kategoriedaten löschen",
-    "edit": {
-      "description": "Bearbeite oder lösche deine Kategorien. Du kannst die aktuell ausgewählte Kategorie nicht löschen.",
-      "title": "Kategorie bearbeiten"
-    },
-    "enter-name-prompt": "Kategorie-Namen eingeben",
-    "manage": {
-      "description": "Verwalte deine Kategorien in diesem Abschnitt."
-    },
-    "name-label": "Kategorie-Name",
-    "to-change-label": "Kategorie ändern"
-  },
   "cookie-policy": {
     "i-dont-want-cookies": {
       "how-to-clear-cookies": "Um zu verhindern, dass Cookies gespeichert werden, kannst du sie in deinen Browsereinstellungen deaktivieren und die Cookies von deinem Gerät löschen.",
@@ -511,8 +493,8 @@
     }
   },
   "dashboard": {
-    "categorylist": "Zeigt Daten von <categorycount></categorycount> { count, plural, =1 {Kategorie} other {Kategorien} }",
-    "description": "Das Dashboard gibt dir einen Überblick über deine Durchschnittswerte aus allen Kategorien.",
+    "gradebooklist": "Zeigt Daten von <gradebookcount></gradebookcount> { count, plural, =1 {Notenbuch} other {Notenbüchern} }",
+    "description": "Das Dashboard gibt dir einen Überblick über deine Durchschnittswerte aus allen Notenbüchern.",
     "title": "Dashboard"
   },
   "data-management": {
@@ -539,8 +521,8 @@
     "max-lt-min": "Der Maximalwert muss grösser als der Minimalwert sein",
     "message": "Ein Fehler ist aufgetreten",
     "must-be-positive": "Die Gewichtung muss eine positive Zahl sein",
-    "no-archived-data": "Es wurden noch keine Daten archiviert. Du kannst Kategorien archivieren, indem du einen neuen Begriff in den Einstellungen beginnst.",
-    "no-categories": "Keine Kategorien",
+    "no-archived-data": "Es wurden noch keine Daten archiviert. Du kannst Notenbücher archivieren, indem du in den Einstellungen ein neues Semester beginnst.",
+    "no-gradebooks": "Keine Notenbücher",
     "no-data-yet": "Noch keine Daten",
     "no-data-yet-desc": "Füge zuerst ein paar Fächer und Noten hinzu :>",
     "no-results": "Keine Ergebnisse.",
@@ -599,7 +581,7 @@
   },
   "landing-import": {
     "title": "Noten importieren?",
-    "description": "Du hast vor der Anmeldung {count, plural, one {# Note} other {# Noten}} für {subject} eingegeben. In {category} übernehmen?",
+    "description": "Du hast vor der Anmeldung {count, plural, one {# Note} other {# Noten}} für {subject} eingegeben. In {gradebook} übernehmen?",
     "mismatch-title": "Deine Noten können nicht importiert werden",
     "mismatch-description": "Die Noten, die du vor der Anmeldung eingegeben hast, verwenden eine Skala von {min} bis {max}, deine geht von {userMin} bis {userMax}. Sie passen deshalb nicht.",
     "import": "Importieren",
@@ -607,5 +589,23 @@
     "ok": "OK",
     "success": "Noten importiert",
     "error": "Die Noten konnten nicht importiert werden"
+  },
+  "gradebooks": {
+    "add": {
+      "title": "Notenbuch hinzufügen",
+      "description": "Jedes Notenbuch hat eigene Fächer und Noten. Nützlich, wenn du mehrere Schulen besuchst."
+    },
+    "edit": {
+      "title": "Notenbuch bearbeiten",
+      "description": "Bearbeite oder lösche deine Notenbücher. Du kannst das aktuell ausgewählte Notenbuch nicht löschen."
+    },
+    "name-label": "Name des Notenbuchs",
+    "enter-name-prompt": "Name des Notenbuchs eingeben",
+    "to-change-label": "Notenbuch ändern",
+    "delete": "Notenbuch löschen",
+    "manage": {
+      "description": "Verwalte deine Notenbücher in diesem Abschnitt."
+    },
+    "delete-data": "Daten des Notenbuchs löschen"
   }
 }

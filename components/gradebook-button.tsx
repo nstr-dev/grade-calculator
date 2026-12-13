@@ -1,8 +1,8 @@
 "use client";
 import {
-  CreateCategoryForm,
-  EditCategoryForm,
-} from "@/components/category-form";
+  CreateGradebookForm,
+  EditGradebookForm,
+} from "@/components/gradebook-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,7 +28,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { isMobile } from "react-device-detect";
 
-export function CategoryButton({ action }: { action: "create" | "edit" }) {
+export function GradebookButton({ action }: { action: "create" | "edit" }) {
   const [open, setOpen] = useState<boolean>(false);
   const session = useSession();
   const t = useTranslations();
@@ -45,12 +45,12 @@ export function CategoryButton({ action }: { action: "create" | "edit" }) {
         </DrawerTrigger>
         <DrawerContent>
           <DrawerHeader className="text-left">
-            <DrawerTitle>{t("categories.add.title")}</DrawerTitle>
+            <DrawerTitle>{t("gradebooks.add.title")}</DrawerTitle>
             <DrawerDescription>
-              {t("categories.add.description")}
+              {t("gradebooks.add.description")}
             </DrawerDescription>
           </DrawerHeader>
-          <CreateCategoryForm setOpen={setOpen} />
+          <CreateGradebookForm setOpen={setOpen} />
           <DrawerFooter className="pt-2">
             <DrawerClose asChild>
               <Button variant="outline">{t("actions.cancel")}</Button>
@@ -67,12 +67,12 @@ export function CategoryButton({ action }: { action: "create" | "edit" }) {
         </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{t("categories.add.title")}</DialogTitle>
+            <DialogTitle>{t("gradebooks.add.title")}</DialogTitle>
             <DialogDescription>
-              {t("categories.add.description")}
+              {t("gradebooks.add.description")}
             </DialogDescription>
           </DialogHeader>
-          <CreateCategoryForm setOpen={setOpen} />
+          <CreateGradebookForm setOpen={setOpen} />
         </DialogContent>
       </Dialog>
     );
@@ -86,12 +86,12 @@ export function CategoryButton({ action }: { action: "create" | "edit" }) {
         </DrawerTrigger>
         <DrawerContent>
           <DrawerHeader className="text-left">
-            <DrawerTitle>{t("categories.edit.title")}</DrawerTitle>
+            <DrawerTitle>{t("gradebooks.edit.title")}</DrawerTitle>
             <DrawerDescription>
-              {t("categories.edit.description")}
+              {t("gradebooks.edit.description")}
             </DrawerDescription>
           </DrawerHeader>
-          <EditCategoryForm setOpen={setOpen} />
+          <EditGradebookForm setOpen={setOpen} />
           <DrawerFooter className="pt-2">
             <DrawerClose asChild>
               <Button variant="outline">{t("actions.cancel")}</Button>
@@ -108,12 +108,12 @@ export function CategoryButton({ action }: { action: "create" | "edit" }) {
         </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{t("categories.edit.title")}</DialogTitle>
+            <DialogTitle>{t("gradebooks.edit.title")}</DialogTitle>
             <DialogDescription>
-              {t("categories.edit.description")}
+              {t("gradebooks.edit.description")}
             </DialogDescription>
           </DialogHeader>
-          <EditCategoryForm setOpen={setOpen} />
+          <EditGradebookForm setOpen={setOpen} />
         </DialogContent>
       </Dialog>
     );

@@ -1,9 +1,9 @@
-import { Grade, GradeWithSubject, Preferences, SubjectPart } from "@/db/schema";
+import { Grade, GradeWithSubject, Preferences, SubjectCategory } from "@/db/schema";
 import { ExportableData, importData } from "@/lib/services/export-service";
-import { clearUserSubjectsGradesByCategory } from "@/lib/services/user-service";
+import { clearUserSubjectsGradesByGradebook } from "@/lib/services/user-service";
 import { importFailedToast } from "@/lib/toasts";
 import { roundToStep, secondsSinceMidnight } from "@/lib/utils";
-import { Average, AverageWithSubject, Empty, PartAverage } from "@/types/types";
+import { Average, AverageWithSubject, Empty, CategoryAverage } from "@/types/types";
 
 export function doesGradePass(
   grade: number,
@@ -39,18 +39,18 @@ function weightedMean(grades: Grade[]) {
 
 export function computeSubjectAverage(
   grades: Grade[],
-  parts: SubjectPart[] = [],
+  categories: SubjectCategory[] = [],
   subjectRounding?: number | null
 ): SubjectAverageResult | undefined {
   const valid = grades.filter(
     (grade) => grade.value !== null && grade.value !== undefined
   );
-  const leafIds = new Set(leafParts(parts).map((part) => part.id));
+  const leafIds = new Set(leafCategories(categories).map((category) => category.id));
   const assigned = valid.filter(
-    (grade) => grade.part_fk !== null && leafIds.has(grade.part_fk)
+    (grade) => grade.category_fk !== null && leafIds.has(grade.category_fk)
   );
 
-  if (parts.length === 0 || assigned.length === 0) {
+  if (categories.length === 0 || assigned.length === 0) {
     const flat = weightedMean(valid);
     if (flat.average === undefined) return undefined;
     return {
@@ -66,36 +66,36 @@ export function computeSubjectAverage(
   const counted = weightedMean(assigned);
   if (counted.totalWeight <= 0) return undefined;
 
-  const evaluate = (part: SubjectPart, share: number): PartAverage => {
-    const children = childParts(parts, part.id);
+  const evaluate = (category: SubjectCategory, share: number): CategoryAverage => {
+    const children = childCategories(categories, category.id);
     if (children.length === 0) {
-      const partGrades = assigned.filter((grade) => grade.part_fk === part.id);
-      const raw = weightedMean(partGrades).average;
+      const categoryGrades = assigned.filter((grade) => grade.category_fk === category.id);
+      const raw = weightedMean(categoryGrades).average;
       return {
-        partId: part.id,
-        parentId: part.parent_fk,
-        name: partLabel(part, parts),
-        weight: part.weight,
+        categoryId: category.id,
+        parentId: category.parent_fk,
+        name: categoryLabel(category, categories),
+        weight: category.weight,
         effectiveWeight: raw === undefined ? 0 : share,
         rawAverage: raw,
-        average: raw === undefined ? undefined : roundToStep(raw, part.rounding),
-        rounding: part.rounding,
-        gradeAmount: partGrades.length,
+        average: raw === undefined ? undefined : roundToStep(raw, category.rounding),
+        rounding: category.rounding,
+        gradeAmount: categoryGrades.length,
       };
     }
     const combined = combine(children, share);
     return {
-      partId: part.id,
-      parentId: part.parent_fk,
-      name: partLabel(part, parts),
-      weight: part.weight,
+      categoryId: category.id,
+      parentId: category.parent_fk,
+      name: categoryLabel(category, categories),
+      weight: category.weight,
       effectiveWeight: combined.raw === undefined ? 0 : share,
       rawAverage: combined.raw,
       average:
         combined.raw === undefined
           ? undefined
-          : roundToStep(combined.raw, part.rounding),
-      rounding: part.rounding,
+          : roundToStep(combined.raw, category.rounding),
+      rounding: category.rounding,
       gradeAmount: combined.entries.reduce(
         (acc, entry) => acc + entry.gradeAmount,
         0
@@ -104,15 +104,15 @@ export function computeSubjectAverage(
     };
   };
 
-  const combine = (level: SubjectPart[], share: number) => {
+  const combine = (level: SubjectCategory[], share: number) => {
     const activeWeight = level
-      .filter((part) => hasGrades(part))
-      .reduce((acc, part) => acc + (part.weight ?? 0), 0);
-    const entries = level.map((part) =>
+      .filter((category) => hasGrades(category))
+      .reduce((acc, category) => acc + (category.weight ?? 0), 0);
+    const entries = level.map((category) =>
       evaluate(
-        part,
-        activeWeight > 0 && hasGrades(part)
-          ? (share * (part.weight ?? 0)) / activeWeight
+        category,
+        activeWeight > 0 && hasGrades(category)
+          ? (share * (category.weight ?? 0)) / activeWeight
           : 0
       )
     );
@@ -129,14 +129,14 @@ export function computeSubjectAverage(
     return { raw, entries };
   };
 
-  const hasGrades = (part: SubjectPart): boolean => {
-    const children = childParts(parts, part.id);
+  const hasGrades = (category: SubjectCategory): boolean => {
+    const children = childCategories(categories, category.id);
     if (children.length === 0)
-      return assigned.some((grade) => grade.part_fk === part.id);
+      return assigned.some((grade) => grade.category_fk === category.id);
     return children.some(hasGrades);
   };
 
-  const result = combine(childParts(parts, null), 1);
+  const result = combine(childCategories(categories, null), 1);
   if (result.raw === undefined) return undefined;
   const average = roundToStep(result.raw, subjectRounding);
 
@@ -147,39 +147,39 @@ export function computeSubjectAverage(
     gradeWeightedAmount: counted.totalWeight,
     gradeSum: counted.sum,
     gradeWeightedSum: average * counted.totalWeight,
-    partAverages: result.entries,
+    categoryAverages: result.entries,
     unassignedGradeAmount: valid.length - assigned.length,
   };
 }
 
-export function childParts(
-  parts: SubjectPart[],
+export function childCategories(
+  categories: SubjectCategory[],
   parentId: number | null
-): SubjectPart[] {
-  return parts.filter((part) => (part.parent_fk ?? null) === parentId);
+): SubjectCategory[] {
+  return categories.filter((category) => (category.parent_fk ?? null) === parentId);
 }
 
-export function partLabel(part: SubjectPart, parts: SubjectPart[]): string {
-  if (part.name) return part.name;
-  return childParts(parts, part.id)
+export function categoryLabel(category: SubjectCategory, categories: SubjectCategory[]): string {
+  if (category.name) return category.name;
+  return childCategories(categories, category.id)
     .map((child) => child.name)
     .filter(Boolean)
     .join(" + ");
 }
 
-export function leafPartLabel(part: SubjectPart, parts: SubjectPart[]): string {
-  const parent = parts.find((entry) => entry.id === part.parent_fk);
-  return parent?.name ? `${parent.name} › ${part.name}` : part.name ?? "";
+export function leafCategoryLabel(category: SubjectCategory, categories: SubjectCategory[]): string {
+  const parent = categories.find((entry) => entry.id === category.parent_fk);
+  return parent?.name ? `${parent.name} › ${category.name}` : category.name ?? "";
 }
 
-export function leafParts(parts: SubjectPart[]): SubjectPart[] {
-  const parentIds = new Set(parts.map((part) => part.parent_fk));
-  return parts.filter((part) => !parentIds.has(part.id));
+export function leafCategories(categories: SubjectCategory[]): SubjectCategory[] {
+  const parentIds = new Set(categories.map((category) => category.parent_fk));
+  return categories.filter((category) => !parentIds.has(category.id));
 }
 
-export function flattenPartAverages(partAverages: PartAverage[] = []) {
-  return partAverages.flatMap((part): PartAverage[] =>
-    part.children ? flattenPartAverages(part.children) : [part]
+export function flattenCategoryAverages(categoryAverages: CategoryAverage[] = []) {
+  return categoryAverages.flatMap((category): CategoryAverage[] =>
+    category.children ? flattenCategoryAverages(category.children) : [category]
   );
 }
 
@@ -235,7 +235,7 @@ export function exportToClipboard(data: ExportableData) {
   navigator.clipboard.writeText(json);
 }
 
-export function importFromJSON(purge: boolean = true, categoryId: number) {
+export function importFromJSON(purge: boolean = true, gradebookId: number) {
   try {
     const input = document.createElement("input");
     input.type = "file";
@@ -248,13 +248,13 @@ export function importFromJSON(purge: boolean = true, categoryId: number) {
         if (!validateJSON(json)) return importFailedToast();
         const data = JSON.parse(json) as ExportableData;
         if (purge) {
-          clearUserSubjectsGradesByCategory(categoryId).then(() => {
-            importData(data, purge, categoryId).then(() => {
+          clearUserSubjectsGradesByGradebook(gradebookId).then(() => {
+            importData(data, purge, gradebookId).then(() => {
               window.location.reload();
             });
           });
         } else {
-          importData(data, purge, categoryId).then(() => {
+          importData(data, purge, gradebookId).then(() => {
             window.location.reload();
           });
         }
@@ -284,15 +284,15 @@ export function validateJSON(json: string): boolean {
 
 export function importFromText(
   purge: boolean = true,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ) {
   try {
     if (purge) {
       navigator.clipboard.readText().then((text) => {
         if (!validateJSON(text)) return importFailedToast();
-        clearUserSubjectsGradesByCategory(categoryId!).then(() => {
+        clearUserSubjectsGradesByGradebook(gradebookId!).then(() => {
           const data = JSON.parse(text) as ExportableData;
-          importData(data, purge, categoryId).then(() => {
+          importData(data, purge, gradebookId).then(() => {
             window.location.reload();
           });
         });
@@ -301,7 +301,7 @@ export function importFromText(
       navigator.clipboard.readText().then((text) => {
         if (!validateJSON(text)) return importFailedToast();
         const data = JSON.parse(text) as ExportableData;
-        importData(data, purge, categoryId).then(() => {
+        importData(data, purge, gradebookId).then(() => {
           window.location.reload();
         });
       });

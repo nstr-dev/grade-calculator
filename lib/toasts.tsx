@@ -34,9 +34,9 @@ export function addSubjectToast(subject: string) {
   });
 }
 
-export function addCategoryToast(category: string) {
-  toast("The category was added", {
-    description: category,
+export function addGradebookToast(gradebook: string) {
+  toast("The gradebook was added", {
+    description: gradebook,
     action: {
       label: "Got it",
       onClick: () => void 0,

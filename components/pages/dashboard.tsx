@@ -5,7 +5,7 @@ import FailingGradesCard from "@/components/cards/failingGradesCard/failingGrade
 import { GradeOverview } from "@/components/cards/grade-overview";
 import PassingGradesCard from "@/components/cards/passingGradesCard/passingGradesCard";
 import { RequiredGrades } from "@/components/cards/required-grades";
-import { useCategory } from "@/components/category-provider";
+import { useGradebook } from "@/components/gradebook-provider";
 import {
   Card,
   CardContent,
@@ -34,7 +34,7 @@ export default function Dashboard() {
   const [passingData, setPassingData] = useState<AverageWithSubject[]>([]);
   const [loaded, setLoaded] = useState(false);
   const session = useSession();
-  const categoryState = useCategory();
+  const gradebookState = useGradebook();
 
   const refreshGrades = async () => {
     let grades = catchProblem(await getAllGradesWithSubject());
@@ -119,11 +119,11 @@ export default function Dashboard() {
   useEffect(() => {
     if (
       session.status === "authenticated" &&
-      categoryState.categories.length > 0
+      gradebookState.gradebooks.length > 0
     ) {
       setLoaded(true);
     }
-  }, [session, categoryState.categories]);
+  }, [session, gradebookState.gradebooks]);
 
   return session.status === "unauthenticated" ? (
     <Redirect path="/" />
@@ -187,9 +187,9 @@ export default function Dashboard() {
 
 function DashboardHeaderCard() {
   const t = useTranslations();
-  const categoryState = useCategory();
-  const categoryCount = categoryState.categories.length;
-  const categories = categoryState.categories;
+  const gradebookState = useGradebook();
+  const gradebookCount = gradebookState.gradebooks.length;
+  const gradebooks = gradebookState.gradebooks;
 
   return (
     <Card>
@@ -198,22 +198,22 @@ function DashboardHeaderCard() {
         <CardDescription>{t("dashboard.description")}</CardDescription>
       </CardHeader>
       <CardContent>
-        {t.rich("dashboard.categorylist", {
-          categorycount: () => <b>{categoryCount}</b>,
-          count: categoryCount,
+        {t.rich("dashboard.gradebooklist", {
+          gradebookcount: () => <b>{gradebookCount}</b>,
+          count: gradebookCount,
         })}
-        {categoryCount < 10 && (
+        {gradebookCount < 10 && (
           <ul className="list-disc">
-            {categories
+            {gradebooks
               .sort((a, b) => a.name!.localeCompare(b.name!))
-              .map((category) => (
-                <li className="list-inside" key={category.id}>
-                  {category.name}
+              .map((gradebook) => (
+                <li className="list-inside" key={gradebook.id}>
+                  {gradebook.name}
                 </li>
               ))}
           </ul>
         )}
-        {categoryCount >= 5 && (
+        {gradebookCount >= 5 && (
           <p className="text-sm text-gray-500 mt-1">
             {t("warnings.storage-waste")}
           </p>

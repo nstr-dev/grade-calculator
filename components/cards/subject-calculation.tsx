@@ -10,7 +10,7 @@ import {
 import { Grade, GradeWithSubject, Subject } from "@/db/schema";
 import { doesGradePass } from "@/lib/services/notAsyncLogic";
 import { cn, round, truncateText } from "@/lib/utils";
-import { Average, Empty, PartAverage } from "@/types/types";
+import { Average, Empty, CategoryAverage } from "@/types/types";
 import { Flag, Sigma } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
@@ -29,7 +29,7 @@ type Step = {
   number: number;
   kind: "leaf" | "group" | "final";
   name: string;
-  partId?: number;
+  categoryId?: number;
   weightLabel?: string;
   grades?: Grade[];
   operands?: Operand[];
@@ -307,10 +307,10 @@ function buildSteps(
   t: ReturnType<typeof useTranslations>
 ): Step[] {
   const steps: Step[] = [];
-  const parts = average.partAverages ?? [];
+  const categories = average.categoryAverages ?? [];
   const finalName = t("subjects.calculation.final");
 
-  if (parts.length === 0) {
+  if (categories.length === 0) {
     steps.push({
       key: "final",
       number: 1,
@@ -324,63 +324,63 @@ function buildSteps(
     return steps;
   }
 
-  const weightLabel = (part: PartAverage, parentName: string) =>
+  const weightLabel = (category: CategoryAverage, parentName: string) =>
     [
       t("subjects.calculation.weight-of", {
-        weight: round(part.weight, 2),
+        weight: round(category.weight, 2),
         parent: parentName,
       }),
-      part.effectiveWeight > 0 && part.parentId
+      category.effectiveWeight > 0 && category.parentId
         ? t("subjects.calculation.overall", {
-            share: round(part.effectiveWeight * 100, 2),
+            share: round(category.effectiveWeight * 100, 2),
           })
         : undefined,
     ]
       .filter(Boolean)
       .join(" · ");
 
-  const visit = (part: PartAverage, parentName: string): number => {
-    if (part.children && part.children.length > 0) {
-      const operands = part.children.map((child) => ({
+  const visit = (category: CategoryAverage, parentName: string): number => {
+    if (category.children && category.children.length > 0) {
+      const operands = category.children.map((child) => ({
         name: child.name,
         value: child.average,
         weight: child.weight,
-        step: visit(child, part.name),
+        step: visit(child, category.name),
       }));
       steps.push({
-        key: `part-${part.partId}`,
+        key: `category-${category.categoryId}`,
         number: steps.length + 1,
         kind: "group",
-        name: part.name,
-        partId: part.partId,
-        weightLabel: weightLabel(part, parentName),
+        name: category.name,
+        categoryId: category.categoryId,
+        weightLabel: weightLabel(category, parentName),
         operands,
-        raw: part.rawAverage,
-        result: part.average,
-        rounding: part.rounding,
+        raw: category.rawAverage,
+        result: category.average,
+        rounding: category.rounding,
       });
       return steps.length;
     }
     steps.push({
-      key: `part-${part.partId}`,
+      key: `category-${category.categoryId}`,
       number: steps.length + 1,
       kind: "leaf",
-      name: part.name,
-      partId: part.partId,
-      weightLabel: weightLabel(part, parentName),
-      grades: grades.filter((grade) => grade.part_fk === part.partId),
-      raw: part.rawAverage,
-      result: part.average,
-      rounding: part.rounding,
+      name: category.name,
+      categoryId: category.categoryId,
+      weightLabel: weightLabel(category, parentName),
+      grades: grades.filter((grade) => grade.category_fk === category.categoryId),
+      raw: category.rawAverage,
+      result: category.average,
+      rounding: category.rounding,
     });
     return steps.length;
   };
 
-  const operands = parts.map((part) => ({
-    name: part.name,
-    value: part.average,
-    weight: part.weight,
-    step: visit(part, t("subjects.calculation.final-parent")),
+  const operands = categories.map((category) => ({
+    name: category.name,
+    value: category.average,
+    weight: category.weight,
+    step: visit(category, t("subjects.calculation.final-parent")),
   }));
   steps.push({
     key: "final",
@@ -399,12 +399,12 @@ export function SubjectCalculation({
   average,
   grades,
   subject,
-  selectedPartId,
+  selectedCategoryId,
 }: Readonly<{
   average: Average;
   grades: GradeWithSubject[];
   subject: Subject;
-  selectedPartId?: number;
+  selectedCategoryId?: number;
 }>) {
   const t = useTranslations();
   const preferences = usePreferences().preferences;
@@ -435,7 +435,7 @@ export function SubjectCalculation({
               step={step}
               last={index === steps.length - 1}
               selected={
-                step.partId !== undefined && step.partId === selectedPartId
+                step.categoryId !== undefined && step.categoryId === selectedCategoryId
               }
               passing={passing}
             />
@@ -443,7 +443,7 @@ export function SubjectCalculation({
         </ol>
         {!!average.unassignedGradeAmount && (
           <p className="pt-3 text-xs text-muted-foreground">
-            {t("subjects.parts.unassigned", {
+            {t("subjects.categories.unassigned", {
               count: average.unassignedGradeAmount,
             })}
           </p>

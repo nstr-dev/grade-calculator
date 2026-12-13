@@ -7,7 +7,7 @@ import {
   NewSubject,
   Preferences,
   Subject,
-  SubjectPart,
+  SubjectCategory,
 } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { catchProblem } from "@/lib/problem";
@@ -27,44 +27,71 @@ import {
 } from "@/lib/services/subject-service";
 
 import {
-  getPartsBySubject,
-  getPartsBySubjects,
-  setSubjectParts,
-  SubjectPartInput,
-} from "@/lib/services/subject-part-service";
+  getCategoriesBySubject,
+  getCategoriesBySubjects,
+  setSubjectCategories,
+  SubjectCategoryInput,
+} from "@/lib/services/subject-category-service";
 
 import zlib from "zlib";
 
-export type ExportablePart = {
+export type ExportableCategory = {
   name: string | null;
   weight: number;
   usePoints?: boolean;
   maxPoints?: number | null;
   rounding?: number | null;
-  children?: ExportablePart[];
+  children?: ExportableCategory[];
 };
 
 export type ExportableData = {
   preferences: NewPreferences | undefined;
-  grades: (NewGradeWithNewSubject & { partName?: string })[];
-  subjects: (NewSubject & { parts?: ExportablePart[] })[];
-  category: string;
+  grades: (NewGradeWithNewSubject & { categoryName?: string })[];
+  subjects: (NewSubject & { categories?: ExportableCategory[] })[];
+  gradebook: string;
 };
 
+type LegacyExportableData = Omit<
+  ExportableData,
+  "gradebook" | "grades" | "subjects"
+> & {
+  gradebook?: string;
+  category?: string;
+  grades: (ExportableData["grades"][number] & { partName?: string })[];
+  subjects: (ExportableData["subjects"][number] & {
+    parts?: ExportableCategory[];
+  })[];
+};
+
+function normalizeImportedData(data: LegacyExportableData): ExportableData {
+  return {
+    ...data,
+    gradebook: data.gradebook ?? data.category ?? "",
+    subjects: data.subjects.map(({ parts, ...subject }) => ({
+      ...subject,
+      categories: subject.categories ?? parts,
+    })),
+    grades: data.grades.map(({ partName, ...grade }) => ({
+      ...grade,
+      categoryName: grade.categoryName ?? partName,
+    })),
+  };
+}
+
 export async function prepareDataForExport(
-  categoryName: string,
-  categoryId?: number | undefined
+  gradebookName: string,
+  gradebookId?: number | undefined
 ): Promise<ExportableData> {
   const preferences: Preferences = catchProblem(await getPreferences())[0];
   const grades: GradeWithSubject[] = catchProblem(
-    await getAllGradesWithSubject(categoryId)
+    await getAllGradesWithSubject(gradebookId)
   );
-  const subjects: Subject[] = catchProblem(await getAllSubjects(categoryId));
-  const parts: SubjectPart[] =
+  const subjects: Subject[] = catchProblem(await getAllSubjects(gradebookId));
+  const categories: SubjectCategory[] =
     catchProblem(
-      await getPartsBySubjects(subjects.map((subject) => subject.id))
+      await getCategoriesBySubjects(subjects.map((subject) => subject.id))
     ) ?? [];
-  const partNameById = new Map(parts.map((part) => [part.id, part.name]));
+  const categoryNameById = new Map(categories.map((category) => [category.id, category.name]));
 
   const strippedPreferences = (): NewPreferences | undefined => {
     if (preferences)
@@ -81,9 +108,9 @@ export async function prepareDataForExport(
   };
 
   const strippedGrades: ExportableData["grades"] = grades.map((grade) => {
-    const partName =
-      grade.grades.part_fk !== null
-        ? partNameById.get(grade.grades.part_fk)
+    const categoryName =
+      grade.grades.category_fk !== null
+        ? categoryNameById.get(grade.grades.category_fk)
         : undefined;
     return {
       grades: {
@@ -95,35 +122,35 @@ export async function prepareDataForExport(
       subjects: {
         name: grade.subjects.name,
       },
-      ...(partName ? { partName } : {}),
+      ...(categoryName ? { categoryName } : {}),
     };
   });
 
   const strippedSubjects: ExportableData["subjects"] = subjects.map(
     (subject) => {
-      const ownParts = parts.filter((part) => part.subject_fk === subject.id);
-      const toExportable = (part: SubjectPart): ExportablePart => {
-        const children = ownParts.filter((child) => child.parent_fk === part.id);
+      const ownCategories = categories.filter((category) => category.subject_fk === subject.id);
+      const toExportable = (category: SubjectCategory): ExportableCategory => {
+        const children = ownCategories.filter((child) => child.parent_fk === category.id);
         return {
-          name: part.name,
-          weight: part.weight,
-          ...(part.use_points
-            ? { usePoints: true, maxPoints: part.max_points }
+          name: category.name,
+          weight: category.weight,
+          ...(category.use_points
+            ? { usePoints: true, maxPoints: category.max_points }
             : {}),
-          ...(part.rounding ? { rounding: part.rounding } : {}),
+          ...(category.rounding ? { rounding: category.rounding } : {}),
           ...(children.length > 0
             ? { children: children.map(toExportable) }
             : {}),
         };
       };
-      const subjectParts = ownParts
-        .filter((part) => part.parent_fk === null)
+      const subjectCategories = ownCategories
+        .filter((category) => category.parent_fk === null)
         .map(toExportable);
       return {
         name: subject.name,
         weight: subject.weight,
         ...(subject.rounding ? { rounding: subject.rounding } : {}),
-        ...(subjectParts.length > 0 ? { parts: subjectParts } : {}),
+        ...(subjectCategories.length > 0 ? { categories: subjectCategories } : {}),
       };
     }
   );
@@ -132,41 +159,42 @@ export async function prepareDataForExport(
     preferences: strippedPreferences(),
     grades: strippedGrades,
     subjects: strippedSubjects,
-    category: categoryName,
+    gradebook: gradebookName,
   };
   return exportableData;
 }
 
-export async function archiveCategory(data: ExportableData): Promise<string> {
+export async function archiveGradebook(data: ExportableData): Promise<string> {
   zlib.gzip(JSON.stringify(data), async (err, buffer) => {
     if (!err) {
       let result = buffer.toString("base64");
-      await insertArchivedata(result, data.category);
+      await insertArchivedata(result, data.gradebook);
     } else {
       logger.error(err);
     }
   });
-  return "Category archived";
+  return "Gradebook archived";
 }
 
-export async function unarchiveCategory(data: string): Promise<ExportableData> {
+export async function unarchiveGradebook(data: string): Promise<ExportableData> {
   let decodedData = Buffer.from(data, "base64");
   let result = zlib.gunzipSync(new Uint8Array(decodedData));
-  return JSON.parse(result.toString());
+  return normalizeImportedData(JSON.parse(result.toString()));
 }
 
 export async function importData(
   data: ExportableData,
   purge: boolean,
-  categoryId?: number | undefined
+  gradebookId?: number | undefined
 ) {
+  data = normalizeImportedData(data);
   if (data.preferences) savePreferences(data.preferences);
   const nonUniqueSubjectsFromSubjects = data.subjects.map((subject) => {
     return {
       name: subject.name,
       weight: subject.weight,
       rounding: subject.rounding,
-      parts: subject.parts,
+      categories: subject.categories,
     };
   });
   const nonUniqueSubjects = [...nonUniqueSubjectsFromSubjects];
@@ -177,13 +205,13 @@ export async function importData(
         name: iteratingSubject.name,
         weight: iteratingSubject.weight,
         rounding: iteratingSubject.rounding ?? null,
-        category_fk: categoryId,
+        gradebook_fk: gradebookId,
       };
       const id: number | undefined = purge
         ? catchProblem(await addSubject(subject))
         : catchProblem(await getSubjectIdElseAdd(subject));
-      const partIds = await importSubjectParts(id, iteratingSubject.parts);
-      return { name: subject.name, id, partIds };
+      const categoryIds = await importSubjectCategories(id, iteratingSubject.categories);
+      return { name: subject.name, id, categoryIds };
     })
   );
 
@@ -192,10 +220,10 @@ export async function importData(
       (subject) => subject.name === grade.subjects.name
     );
     grade.grades.subject_fk = resultingSubject?.id;
-    grade.grades.part_fk = grade.partName
-      ? resultingSubject?.partIds.get(grade.partName.toLowerCase()) ?? null
+    grade.grades.category_fk = grade.categoryName
+      ? resultingSubject?.categoryIds.get(grade.categoryName.toLowerCase()) ?? null
       : null;
-    grade.grades.category_fk = categoryId;
+    grade.grades.gradebook_fk = gradebookId;
     grade.grades.date = new Date(grade.grades.date || Date.now());
     let result = catchProblem(await addGrade(grade.grades));
     return result;
@@ -203,52 +231,52 @@ export async function importData(
   return results;
 }
 
-function toPartInput(part: ExportablePart): SubjectPartInput {
+function toCategoryInput(category: ExportableCategory): SubjectCategoryInput {
   return {
-    name: part.name,
-    weight: part.weight,
-    usePoints: part.usePoints,
-    maxPoints: part.maxPoints,
-    rounding: part.rounding,
+    name: category.name,
+    weight: category.weight,
+    usePoints: category.usePoints,
+    maxPoints: category.maxPoints,
+    rounding: category.rounding,
   };
 }
 
-function existingToInputs(existing: SubjectPart[]): SubjectPartInput[] {
-  const toInput = (part: SubjectPart): SubjectPartInput => ({
-    id: part.id,
-    name: part.name,
-    weight: part.weight,
-    usePoints: part.use_points,
-    maxPoints: part.max_points,
-    rounding: part.rounding,
+function existingToInputs(existing: SubjectCategory[]): SubjectCategoryInput[] {
+  const toInput = (category: SubjectCategory): SubjectCategoryInput => ({
+    id: category.id,
+    name: category.name,
+    weight: category.weight,
+    usePoints: category.use_points,
+    maxPoints: category.max_points,
+    rounding: category.rounding,
   });
   return existing
-    .filter((part) => part.parent_fk === null)
-    .map((part) => ({
-      ...toInput(part),
+    .filter((category) => category.parent_fk === null)
+    .map((category) => ({
+      ...toInput(category),
       children: existing
-        .filter((child) => child.parent_fk === part.id)
+        .filter((child) => child.parent_fk === category.id)
         .map(toInput),
     }));
 }
 
-function mergeParts(
-  current: SubjectPartInput[],
-  imported: ExportablePart[]
+function mergeCategories(
+  current: SubjectCategoryInput[],
+  imported: ExportableCategory[]
 ): boolean {
   const lower = (name: string | null | undefined) => name?.toLowerCase() ?? "";
   const known = new Set(
     current
-      .flatMap((part) => [part, ...(part.children ?? [])])
-      .map((part) => lower(part.name))
+      .flatMap((category) => [category, ...(category.children ?? [])])
+      .map((category) => lower(category.name))
       .filter(Boolean)
   );
   let changed = false;
-  for (const part of imported) {
-    const children = part.children ?? [];
+  for (const category of imported) {
+    const children = category.children ?? [];
     const match = current.find((entry) =>
-      part.name
-        ? lower(entry.name) === lower(part.name)
+      category.name
+        ? lower(entry.name) === lower(category.name)
         : !entry.name &&
           (entry.children ?? []).some((child) =>
             children.some((other) => lower(other.name) === lower(child.name))
@@ -262,42 +290,42 @@ function mergeParts(
       if (missingChildren.length > 0 && (match.children ?? []).length > 0) {
         match.children = [
           ...(match.children ?? []),
-          ...missingChildren.map(toPartInput),
+          ...missingChildren.map(toCategoryInput),
         ];
         changed = true;
       }
       continue;
     }
-    if (part.name && known.has(lower(part.name))) continue;
-    if (part.name) known.add(lower(part.name));
+    if (category.name && known.has(lower(category.name))) continue;
+    if (category.name) known.add(lower(category.name));
     if (children.length > 0 && missingChildren.length === 0) continue;
     current.push({
-      ...toPartInput(part),
-      children: missingChildren.map(toPartInput),
+      ...toCategoryInput(category),
+      children: missingChildren.map(toCategoryInput),
     });
     changed = true;
   }
   return changed;
 }
 
-async function importSubjectParts(
+async function importSubjectCategories(
   subjectId: number | undefined,
-  parts: ExportablePart[] | undefined
+  categories: ExportableCategory[] | undefined
 ): Promise<Map<string, number>> {
   if (!subjectId) return new Map();
-  const existing: SubjectPart[] =
-    catchProblem(await getPartsBySubject(subjectId)) ?? [];
+  const existing: SubjectCategory[] =
+    catchProblem(await getCategoriesBySubject(subjectId)) ?? [];
   let result = existing;
-  if (parts && parts.length > 0) {
+  if (categories && categories.length > 0) {
     const inputs = existingToInputs(existing);
-    if (mergeParts(inputs, parts)) {
+    if (mergeCategories(inputs, categories)) {
       result =
-        catchProblem(await setSubjectParts(subjectId, inputs)) ?? existing;
+        catchProblem(await setSubjectCategories(subjectId, inputs)) ?? existing;
     }
   }
   return new Map(
     result
-      .filter((part) => part.name)
-      .map((part) => [part.name!.toLowerCase(), part.id])
+      .filter((category) => category.name)
+      .map((category) => [category.name!.toLowerCase(), category.id])
   );
 }

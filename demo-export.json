@@ -18,7 +18,7 @@
       "subjects": {
         "name": "Maths"
       },
-      "partName": "Exams"
+      "categoryName": "Exams"
     },
     {
       "grades": {
@@ -30,7 +30,7 @@
       "subjects": {
         "name": "Maths"
       },
-      "partName": "Homework"
+      "categoryName": "Homework"
     },
     {
       "grades": {
@@ -42,7 +42,7 @@
       "subjects": {
         "name": "Maths"
       },
-      "partName": "Exams"
+      "categoryName": "Exams"
     },
     {
       "grades": {
@@ -109,7 +109,7 @@
       "subjects": {
         "name": "Economy"
       },
-      "partName": "Project"
+      "categoryName": "Project"
     },
     {
       "grades": {
@@ -121,7 +121,7 @@
       "subjects": {
         "name": "Economy"
       },
-      "partName": "Exams"
+      "categoryName": "Exams"
     },
     {
       "grades": {
@@ -133,7 +133,7 @@
       "subjects": {
         "name": "Economy"
       },
-      "partName": "Exams"
+      "categoryName": "Exams"
     },
     {
       "grades": {
@@ -145,7 +145,7 @@
       "subjects": {
         "name": "Physics"
       },
-      "partName": "Theory"
+      "categoryName": "Theory"
     },
     {
       "grades": {
@@ -157,7 +157,7 @@
       "subjects": {
         "name": "Physics"
       },
-      "partName": "Theory"
+      "categoryName": "Theory"
     },
     {
       "grades": {
@@ -169,7 +169,7 @@
       "subjects": {
         "name": "Physics"
       },
-      "partName": "Lab reports"
+      "categoryName": "Lab reports"
     },
     {
       "grades": {
@@ -181,7 +181,7 @@
       "subjects": {
         "name": "Physics"
       },
-      "partName": "Lab exam"
+      "categoryName": "Lab exam"
     },
     {
       "grades": {
@@ -200,7 +200,7 @@
       "name": "Economy",
       "weight": 1,
       "rounding": 1,
-      "parts": [
+      "categories": [
         {
           "name": "Exams",
           "weight": 40,
@@ -224,7 +224,7 @@
       "name": "Maths",
       "weight": 1,
       "rounding": 1,
-      "parts": [
+      "categories": [
         {
           "name": "Exams",
           "weight": 70,
@@ -244,7 +244,7 @@
       "name": "Physics",
       "weight": 1,
       "rounding": 1,
-      "parts": [
+      "categories": [
         {
           "name": "Theory",
           "weight": 60,
@@ -268,5 +268,5 @@
       ]
     }
   ],
-  "category": "My School"
+  "gradebook": "My School"
 }

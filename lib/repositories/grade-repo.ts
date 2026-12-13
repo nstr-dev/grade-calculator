@@ -6,7 +6,7 @@ import {
   GradeWithSubject,
   NewGrade,
   Subject,
-  subjectParts,
+  subjectCategories,
   subjects,
 } from "@/db/schema";
 import { catchProblem } from "@/lib/problem";
@@ -15,13 +15,13 @@ import { and, eq, isNull, notInArray, or } from "drizzle-orm";
 
 export async function getAllGradesFromDb(
   userId: string,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
 ): Promise<Grade[]> {
-  if (categoryId) {
+  if (gradebookId) {
     const result = await db
       .select()
       .from(grades)
-      .where(and(eq(grades.userId, userId), eq(grades.category_fk, categoryId)))
+      .where(and(eq(grades.userId, userId), eq(grades.gradebook_fk, gradebookId)))
       .execute();
     return result;
   } else {
@@ -36,15 +36,15 @@ export async function getAllGradesFromDb(
 
 export async function getAllGradesWithSubjectFromDb(
   userId: string,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
 ): Promise<GradeWithSubject[]> {
-  if (categoryId) {
+  if (gradebookId) {
     const result = await db
       .select()
       .from(grades)
       .innerJoin(subjects, eq(grades.subject_fk, subjects.id))
-      .leftJoin(subjectParts, eq(grades.part_fk, subjectParts.id))
-      .where(and(eq(grades.userId, userId), eq(grades.category_fk, categoryId)))
+      .leftJoin(subjectCategories, eq(grades.category_fk, subjectCategories.id))
+      .where(and(eq(grades.userId, userId), eq(grades.gradebook_fk, gradebookId)))
       .execute();
     return result;
   } else {
@@ -52,7 +52,7 @@ export async function getAllGradesWithSubjectFromDb(
       .select()
       .from(grades)
       .innerJoin(subjects, eq(grades.subject_fk, subjects.id))
-      .leftJoin(subjectParts, eq(grades.part_fk, subjectParts.id))
+      .leftJoin(subjectCategories, eq(grades.category_fk, subjectCategories.id))
       .where(eq(grades.userId, userId))
       .execute();
     return result;
@@ -62,10 +62,10 @@ export async function getAllGradesWithSubjectFromDb(
 export async function getGradesBySubjectFromDb(
   subject: string | number | Subject,
   userId: string,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
 ): Promise<Grade[]> {
   if (typeof subject === "string") {
-    const subjectId = catchProblem(await getSubjectByName(subject, categoryId));
+    const subjectId = catchProblem(await getSubjectByName(subject, gradebookId));
     const result = await db
       .select()
       .from(grades)
@@ -92,10 +92,10 @@ export async function getGradesBySubjectFromDb(
 export async function getGradesBySubjectWithSubjectFromDb(
   subject: string | number | Subject,
   userId: string,
-  categoryId?: number | undefined,
+  gradebookId?: number | undefined,
 ): Promise<GradeWithSubject[]> {
   if (typeof subject === "string") {
-    const subjectId = catchProblem(await getSubjectByName(subject, categoryId));
+    const subjectId = catchProblem(await getSubjectByName(subject, gradebookId));
     const result = await db
       .select()
       .from(grades)
@@ -167,20 +167,20 @@ export async function updateGradeInDb(
   return (result[0].value || 0) as number;
 }
 
-export async function assignGradesOutsidePartsToPartInDb(
+export async function assignGradesOutsideCategoriesToCategoryInDb(
   subjectId: number,
-  leafPartIds: number[],
-  partId: number,
+  leafCategoryIds: number[],
+  categoryId: number,
   userId: string
 ): Promise<number> {
   const result = await db
     .update(grades)
-    .set({ part_fk: partId })
+    .set({ category_fk: categoryId })
     .where(
       and(
         eq(grades.subject_fk, subjectId),
         eq(grades.userId, userId),
-        or(isNull(grades.part_fk), notInArray(grades.part_fk, leafPartIds))
+        or(isNull(grades.category_fk), notInArray(grades.category_fk, leafCategoryIds))
       )
     )
     .returning({ id: grades.id })
@@ -188,15 +188,15 @@ export async function assignGradesOutsidePartsToPartInDb(
   return result.length;
 }
 
-export async function moveGradesBetweenPartsInDb(
-  fromPartId: number,
-  toPartId: number,
+export async function moveGradesBetweenCategoriesInDb(
+  fromCategoryId: number,
+  toCategoryId: number,
   userId: string
 ): Promise<number> {
   const result = await db
     .update(grades)
-    .set({ part_fk: toPartId })
-    .where(and(eq(grades.part_fk, fromPartId), eq(grades.userId, userId)))
+    .set({ category_fk: toCategoryId })
+    .where(and(eq(grades.category_fk, fromCategoryId), eq(grades.userId, userId)))
     .returning({ id: grades.id })
     .execute();
   return result.length;

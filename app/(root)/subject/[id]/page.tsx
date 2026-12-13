@@ -6,9 +6,9 @@ import { GradesForSubject } from "@/components/cards/gradesForSubject/gradesForS
 import { RequiredGradesForSubject } from "@/components/cards/required-grades";
 import { SubjectCalculation } from "@/components/cards/subject-calculation";
 import {
-  SubjectPartTabs,
-  SubjectPartsBreakdown,
-} from "@/components/cards/subject-parts-breakdown";
+  SubjectCategoryTabs,
+  SubjectCategoriesBreakdown,
+} from "@/components/cards/subject-categories-breakdown";
 import { usePreferences } from "@/components/preferences-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -37,7 +37,7 @@ import {
 } from "@/lib/services/grade-service";
 import {
   doesGradePass,
-  flattenPartAverages,
+  flattenCategoryAverages,
 } from "@/lib/services/notAsyncLogic";
 import { getSubjectById } from "@/lib/services/subject-service";
 import { round, truncateText } from "@/lib/utils";
@@ -70,13 +70,13 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
   >("loading");
   const userPreferences = usePreferences();
   const t = useTranslations();
-  const partParam = Number(useSearchParams().get("part"));
-  const leafPartAverages = flattenPartAverages(average?.partAverages);
-  const selectedPart = leafPartAverages.find(
-    (part) => part.partId === partParam
+  const categoryParam = Number(useSearchParams().get("category"));
+  const leafCategoryAverages = flattenCategoryAverages(average?.categoryAverages);
+  const selectedCategory = leafCategoryAverages.find(
+    (category) => category.categoryId === categoryParam
   );
-  const visibleGrades = selectedPart
-    ? grades.filter((grade) => grade.grades.part_fk === selectedPart.partId)
+  const visibleGrades = selectedCategory
+    ? grades.filter((grade) => grade.grades.category_fk === selectedCategory.categoryId)
     : grades;
 
   const fetchData = async () => {
@@ -288,8 +288,8 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
       setData={setGrades}
       refresh={fetchData}
       subject={subject}
-      partNames={Object.fromEntries(
-        leafPartAverages.map((part) => [part.partId, part.name])
+      categoryNames={Object.fromEntries(
+        leafCategoryAverages.map((category) => [category.categoryId, category.name])
       )}
     />
   );
@@ -308,7 +308,7 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
               <BreadcrumbSeparator />
               <BreadcrumbItem>{t("subjects.subject")}</BreadcrumbItem>
               <BreadcrumbSeparator />
-              {selectedPart ? (
+              {selectedCategory ? (
                 <>
                   <BreadcrumbItem>
                     <BreadcrumbLink asChild>
@@ -319,7 +319,7 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
                   <BreadcrumbItem>
-                    {truncateText(selectedPart.name, 20).text}
+                    {truncateText(selectedCategory.name, 20).text}
                   </BreadcrumbItem>
                 </>
               ) : (
@@ -329,15 +329,15 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
               )}
             </BreadcrumbList>
           </Breadcrumb>
-          <SubjectPartTabs
+          <SubjectCategoryTabs
             average={average}
-            selectedPartId={selectedPart?.partId}
+            selectedCategoryId={selectedCategory?.categoryId}
           />
           <CardBoard row={isDesktop}>
             {subject ? (
               <>
                 <CardBoard>
-                  {!isMobile || !selectedPart ? (
+                  {!isMobile || !selectedCategory ? (
                     <>
                       <Card>
                         <CardHeader>
@@ -404,7 +404,7 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                           )}
                         </CardContent>
                       </Card>
-                      <SubjectPartsBreakdown average={average} />
+                      <SubjectCategoriesBreakdown average={average} />
                     </>
                   ) : null}
                   {!isDesktop && gradesCard}
@@ -413,8 +413,8 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                   <GradeOverviewForSubject
                     data={visibleGrades}
                     averageData={
-                      selectedPart
-                        ? { ...average, gradeAverage: selectedPart.average }
+                      selectedCategory
+                        ? { ...average, gradeAverage: selectedCategory.average }
                         : average
                     }
                   />
@@ -422,7 +422,7 @@ function SubjectDetails({ subjectId }: Readonly<{ subjectId: string }>) {
                     average={average}
                     grades={grades}
                     subject={subject}
-                    selectedPartId={selectedPart?.partId}
+                    selectedCategoryId={selectedCategory?.categoryId}
                   />
                 </CardBoard>
                 <CardBoard>
